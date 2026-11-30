@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAUGAVGRĪVA | Baltic Placemaking Archive</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      overflow: hidden;
+      background-color: #1c2226;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #e4e8ec;
+    }
+    canvas { display: block; }
+
+    /* Intro Overlay */
+    #intro-screen {
+      position: fixed; inset: 0;
+      background: linear-gradient(135deg, rgba(22, 27, 31, 0.25), rgba(38, 45, 50, 0.35));
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; padding: 2rem; z-index: 1000;
+      backdrop-filter: blur(2px);
+    }
+    #intro-screen .tag {
+      font-size: 0.78rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: #8fa3b0; margin-bottom: 0.75rem;
+    }
+    #intro-screen h1 {
+      font-size: 2.6rem; font-weight: 700; letter-spacing: 0.08em;
+      color: #f0f4f7; margin-bottom: 0.5rem;
+    }
+    #intro-screen .subtitle {
+      font-size: 1rem; color: #b0bec5; max-width: 620px; line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+    #start-btn {
+      padding: 0.9rem 2.4rem; font-size: 1rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      background: #4a606e; color: #fff; border: 1px solid #78909c;
+      border-radius: 4px; cursor: pointer; transition: all 0.2s ease;
+    }
+    #start-btn:hover { background: #607d8b; transform: translateY(-1px); }
+
+    /* HUD Top Left */
+    #hud-top-left {
+      position: fixed; top: 20px; left: 20px;
+      background: rgba(20, 25, 29, 0.82);
+      border-left: 3px solid #78909c;
+      padding: 12px 16px; border-radius: 4px;
+      backdrop-filter: blur(4px); pointer-events: none;
+    }
+    #zone-label { font-size: 0.72rem; letter-spacing: 0.14em; color: #90a4ae; text-transform: uppercase; }
+    #zone-name { font-size: 1.02rem; font-weight: 600; color: #eceff1; margin-top: 2px; }
+    #bus-status { font-size: 0.76rem; color: #80cbc4; margin-top: 5px; }
+
+    /* HUD Top Right - Quest Tracker */
+    #hud-top-right {
+      position: fixed; top: 20px; right: 20px;
+      background: rgba(20, 25, 29, 0.85);
+      border: 1px solid rgba(144, 164, 174, 0.25);
+      padding: 14px 18px; border-radius: 4px;
+      width: 300px; backdrop-filter: blur(4px);
+    }
+    #quest-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #cfd8dc; margin-bottom: 6px;
+    }
+    #quest-count { color: #80cbc4; font-size: 0.95rem; }
+    #quest-desc { font-size: 0.77rem; color: #90a4ae; line-height: 1.4; margin-bottom: 8px; }
+    #fragment-list { list-style: none; font-size: 0.76rem; color: #b0bec5; }
+    #fragment-list li {
+      padding: 4px 0; border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center; gap: 6px;
+    }
+    #fragment-list li.collected { color: #80cbc4; text-decoration: line-through; opacity: 0.85; }
+
+    /* Interaction Prompt */
+    #interact-prompt {
+      position: fixed; bottom: 115px; left: 50%; transform: translateX(-50%);
+      background: rgba(18, 22, 26, 0.92);
+      border: 1px solid #80cbc4; color: #e0f2f1;
+      padding: 8px 18px; border-radius: 20px;
+      font-size: 0.88rem; letter-spacing: 0.04em;
+      display: none; pointer-events: none; z-index: 40;
+    }
+    #interact-prompt kbd {
+      background: #37474f; padding: 2px 7px; border-radius: 3px;
+      font-weight: bold; margin-right: 4px; color: #fff;
+    }
+
+    /* Story / Dialogue Modal */
+    #story-modal {
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+      width: min(720px, 94vw);
+      background: rgba(18, 23, 27, 0.96);
+      border: 1px solid #607d8b; border-top: 3px solid #80cbc4;
+      border-radius: 6px; padding: 20px 24px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.65);
+      display: none; z-index: 50;
+    }
+    #story-content-wrap {
+      display: flex; gap: 18px; align-items: flex-start;
+    }
+    #story-text-col { flex: 1; }
+    #story-photo-col {
+      width: 220px; flex-shrink: 0; display: none;
+      flex-direction: column; gap: 6px;
+    }
+    #story-photo-thumb {
+      width: 100%; height: 145px; object-fit: cover;
+      border-radius: 4px; border: 1px solid #607d8b;
+      cursor: zoom-in; background: #263238;
+    }
+    #photo-caption {
+      font-size: 0.7rem; color: #90a4ae; text-align: center;
+    }
+    #story-category {
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.18em;
+      color: #80cbc4; margin-bottom: 4px;
+    }
+    #story-title { font-size: 1.2rem; font-weight: 700; color: #ffffff; margin-bottom: 8px; }
+    #story-body { font-size: 0.93rem; line-height: 1.62; color: #cfd8dc; margin-bottom: 14px; }
+    #story-footer { display: flex; justify-content: space-between; align-items: center; }
+    #story-badge { font-size: 0.78rem; color: #90a4ae; font-style: italic; }
+    .modal-btns { display: flex; gap: 8px; }
+    .btn-secondary {
+      padding: 6px 14px; background: #263238; color: #80cbc4;
+      border: 1px solid #80cbc4; border-radius: 4px; cursor: pointer;
+      font-size: 0.82rem; display: none;
+    }
+    .btn-secondary:hover { background: #37474f; }
+    #close-story-btn {
+      padding: 6px 16px; background: #37474f; color: #fff;
+      border: 1px solid #607d8b; border-radius: 4px; cursor: pointer;
+      font-size: 0.85rem;
+    }
+    #close-story-btn:hover { background: #546e7a; }
+
+    /* Fullscreen Fieldwork Photo Lightbox */
+    #photo-lightbox {
+      position: fixed; inset: 0; background: rgba(10, 14, 17, 0.94);
+      display: none; flex-direction: column; justify-content: center; align-items: center;
+      z-index: 120; padding: 2rem;
+    }
+    #lightbox-img {
+      max-width: 88vw; max-height: 76vh; border-radius: 6px;
+      border: 2px solid #78909c; box-shadow: 0 15px 45px rgba(0,0,0,0.8);
+    }
+    #lightbox-caption {
+      margin-top: 12px; font-size: 0.95rem; color: #cfd8dc; text-align: center;
+    }
+    #close-lightbox-btn {
+      margin-top: 14px; padding: 7px 20px; background: #455a64; color: #fff;
+      border: 1px solid #78909c; border-radius: 4px; cursor: pointer;
+    }
+
+    /* Completion Banner */
+    #completion-banner {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: min(520px, 90vw);
+      background: rgba(16, 22, 26, 0.96);
+      border: 1px solid #80cbc4; padding: 28px; border-radius: 8px;
+      text-align: center; display: none; z-index: 90;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+    #completion-banner h2 { color: #80cbc4; margin-bottom: 10px; letter-spacing: 0.06em; }
+    #completion-banner p { color: #cfd8dc; font-size: 0.95rem; line-height: 1.6; margin-bottom: 18px; }
+    #continue-btn {
+      padding: 8px 20px; background: #00796b; color: #fff;
+      border: none; border-radius: 4px; cursor: pointer; font-weight: 600;
+    }
+
+    /* Controls Footer */
+    #controls-bar {
+      position: fixed; bottom: 16px; left: 20px;
+      font-size: 0.76rem; color: #90a4ae;
+      background: rgba(20, 25, 29, 0.7);
+      padding: 6px 12px; border-radius: 4px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Intro Screen -->
+  <div id="intro-screen">
+    <div class="tag">Rīga · Daugavgrīva Fieldwork Archive (West of Plēksnes iela)</div>
+    <h1>DAUGAVGRĪVA</h1>
+    <p class="subtitle">
+      Arriving at the Plēksnes iela bus stop, explore the windswept Baltic neighborhood between Lēpju iela and Birzes iela. Speak with locals outside Mego, on the park bench, along the stadium track, and near the abandoned kindergarten—and inspect real fieldwork photographs of the district.
+    </p>
+    <button id="start-btn">Start Exploration</button>
+  </div>
+
+  <!-- HUD Top Left -->
+  <div id="hud-top-left">
+    <div id="zone-label">Daugavgrīva Sector (West of Plēksnes iela)</div>
+    <div id="zone-name">Plēksnes iela — Bus Stop 3</div>
+    <div id="bus-status">Bus 3 (Parādes iela): Next stop in 60s</div>
+  </div>
+
+  <!-- HUD Top Right - Quest Tracker -->
+  <div id="hud-top-right">
+    <div id="quest-header">
+      <span>Story Fragments</span>
+      <span id="quest-count">0 / 8</span>
+    </div>
+    <div id="quest-desc">Click residents or landmarks (or press E) to collect stories & field photos.</div>
+    <ul id="fragment-list">
+      <li id="frag-mego">○ Two Women Outside Mego</li>
+      <li id="frag-maxima">○ Maxima X & Bus Stop Hub</li>
+      <li id="frag-clinic">○ Medicīnas Centrs & Aptieka</li>
+      <li id="frag-park">○ Grandma in Purple Coat (Park)</li>
+      <li id="frag-stadium">○ Two Grandmas on Stadium Track</li>
+      <li id="frag-kids">○ Schoolkids Wanting Ice Cream</li>
+      <li id="frag-abandoned">○ Abandoned Kindergarten (197.)</li>
+      <li id="frag-woodhouse">○ Timber House Under Renovation</li>
+    </ul>
+  </div>
+
+  <!-- Interaction Prompt -->
+  <div id="interact-prompt"><kbd>E</kbd> or <kbd>Click</kbd> to talk / inspect</div>
+
+  <!-- Story Modal with Fieldwork Photo Slot -->
+  <div id="story-modal">
+    <div id="story-content-wrap">
+      <div id="story-text-col">
+        <div id="story-category">LOCAL ORAL HISTORY</div>
+        <div id="story-title">Title</div>
+        <div id="story-body">Content</div>
+      </div>
+      <div id="story-photo-col">
+        <img id="story-photo-thumb" src="" alt="Fieldwork Reference Photo" title="Click to enlarge" />
+        <div id="photo-caption">Click photo to enlarge</div>
+      </div>
+    </div>
+    <div id="story-footer">
+      <span id="story-badge">✓ Fragment archived</span>
+      <div class="modal-btns">
+        <button id="view-photo-btn" class="btn-secondary">View Fieldwork Photo</button>
+        <button id="close-story-btn">Close [ESC / E]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox for Enlarged Fieldwork Image -->
+  <div id="photo-lightbox">
+    <img id="lightbox-img" src="" alt="Fieldwork Full Photo" />
+    <div id="lightbox-caption">Fieldwork Documentation — Daugavgrīva, Rīga</div>
+    <button id="close-lightbox-btn">Close Photo</button>
+  </div>
+
+  <!-- Completion Modal -->
+  <div id="completion-banner">
+    <h2>FIELDWORK ARCHIVE COMPLETE</h2>
+    <p>
+      You have gathered all 8 oral histories and architectural records of Daugavgrīva—spanning the Maxima & Mego commercial hub, the recessed medical center, the stadium, playground, and historic timber housing west of Plēksnes iela.
+    </p>
+    <button id="continue-btn">Continue Exploring</button>
+  </div>
+
+  <!-- Controls Bar -->
+  <div id="controls-bar">
+    WASD: Move · Shift: Run · Space: Jump · Drag Mouse: Rotate Camera · Click / E: Interact
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
