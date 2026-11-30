@@ -636,8 +636,8 @@ if (isMobileOrTouch) {
     <div id="joy-base" style="position:fixed;left:20px;bottom:24px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,0.22);border:2px solid rgba(255,255,255,0.55);touch-action:none;z-index:9999;user-select:none;">
       <div id="joy-knob" style="position:absolute;left:34px;top:34px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.85);pointer-events:none;"></div>
     </div>
-    <button type="button" id="mob-interact" style="display:none;position:fixed;right:20px;bottom:104px;max-width:210px;padding:12px 16px;border-radius:24px;border:none;background:#26a69a;color:#fff;font-weight:bold;font-size:14px;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,0.4);z-index:9999;touch-action:manipulation;cursor:pointer;">查看故事</button>
-    <button type="button" id="mob-jump" style="position:fixed;right:20px;bottom:26px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(255,255,255,0.25);color:#fff;font-weight:bold;font-size:14px;touch-action:manipulation;z-index:9999;user-select:none;">跳躍</button>
+    <button type="button" id="mob-interact" style="display:none;position:fixed;right:20px;bottom:104px;max-width:210px;padding:12px 16px;border-radius:24px;border:none;background:#26a69a;color:#fff;font-weight:bold;font-size:14px;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,0.4);z-index:9999;touch-action:manipulation;cursor:pointer;">Read Story</button>
+    <button type="button" id="mob-jump" style="position:fixed;right:20px;bottom:26px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(255,255,255,0.25);color:#fff;font-weight:bold;font-size:14px;touch-action:manipulation;z-index:9999;user-select:none;">Bounce</button>
   `;
   document.body.appendChild(mobileUI);
 
@@ -868,17 +868,25 @@ function animate() {
   }
   const prompt = document.getElementById('interact-prompt');
   const mobBtn = document.getElementById('mob-interact');
-  if (prompt) {
-    if (nearest && !isModalOpen) {
-      prompt.style.display = 'block';
-      prompt.innerHTML = `<kbd>E</kbd> ${nearest.title}`;
-      if (mobBtn) { mobBtn.style.display = 'block'; mobBtn.textContent = `查看：${nearest.title}`; }
+  if (nearest && !isModalOpen) {
+    if (isMobileOrTouch) {
+      if (prompt) prompt.style.display = 'none';
+      if (mobBtn) {
+        mobBtn.style.display = 'block';
+        mobBtn.textContent = `點擊查看：${nearest.title}`;
+      }
     } else {
-      prompt.style.display = 'none';
+      if (prompt) {
+        prompt.style.display = 'block';
+        prompt.innerHTML = `<kbd>E</kbd> ${nearest.title}`;
+      }
       if (mobBtn) mobBtn.style.display = 'none';
     }
+  } else {
+    if (prompt) prompt.style.display = 'none';
+    if (mobBtn) mobBtn.style.display = 'none';
   }
-
+  
   const look = new THREE.Vector3(player.position.x, player.position.y + 1.8, player.position.z);
   const camPos = new THREE.Vector3(
     look.x - Math.sin(camYaw) * Math.cos(camPitch) * 7.5,
