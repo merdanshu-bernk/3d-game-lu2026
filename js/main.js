@@ -873,7 +873,7 @@ function animate() {
       if (prompt) prompt.style.display = 'none';
       if (mobBtn) {
         mobBtn.style.display = 'block';
-        mobBtn.textContent = `點擊查看：${nearest.title}`;
+        mobBtn.textContent = `View：${nearest.title}`;
       }
     } else {
       if (prompt) {
@@ -886,7 +886,7 @@ function animate() {
     if (prompt) prompt.style.display = 'none';
     if (mobBtn) mobBtn.style.display = 'none';
   }
-  
+
   const look = new THREE.Vector3(player.position.x, player.position.y + 1.8, player.position.z);
   const camPos = new THREE.Vector3(
     look.x - Math.sin(camYaw) * Math.cos(camPitch) * 7.5,
