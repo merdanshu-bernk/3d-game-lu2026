@@ -606,10 +606,10 @@ kidsTarget.ring = interactables[interactables.length - 1].ring;
 addTarget('frag-woodhouse', colorfulAptMesh, 114, -10, 6.5, 'SOVIET COURTYARD HOUSING · ZVIŅU TO BIRUTAS ALEJA', 'Courtyard Blocks & Detached Villas',
   'Past Zviņu iela, square (口) and U-shaped (ㄇ) apartment complexes with colorful balcony panels face a row of fenced detached houses before opening onto a broad green lawn toward Birutas Baumanes aleja.');
 
-// 10. INPUT (DESKTOP + MOBILE TOUCH CONTROLS), MODALS & ANIMATION LOOP
+// 10. INPUT (DESKTOP + FULL MOBILE TOUCH & DIRECT TAP), MODALS & ANIMATION LOOP
 const keys = {};
 let isModalOpen = false, nearest = null, currentPhoto = null, camYaw = 1.35, camPitch = 0.36, dragging = false, px = 0, py = 0, vy = 0, grounded = true;
-let joyX = 0, joyY = 0, lookTouchId = null, joyTouchId = null;
+let joyX = 0, joyY = 0, lookTouchId = null, joyTouchId = null, tapStartX = 0, tapStartY = 0, tapStartTime = 0;
 const collected = new Set();
 
 window.addEventListener('keydown', e => {
@@ -627,17 +627,17 @@ window.addEventListener('mousemove', e => {
 });
 window.addEventListener('mouseup', () => { dragging = false; });
 
-// Mobile Touch UI (Virtual Joystick + Jump & Interact Buttons)
-const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-if (isTouchDevice) {
+// Mobile Touch UI (Always create on touch-capable or narrow screens, z-index 9999 so nothing blocks it)
+const isMobileOrTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 900;
+if (isMobileOrTouch) {
   const mobileUI = document.createElement('div');
   mobileUI.id = 'mobile-controls';
   mobileUI.innerHTML = `
-    <div id="joy-base" style="position:fixed;left:22px;bottom:26px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,0.18);border:2px solid rgba(255,255,255,0.45);touch-action:none;z-index:20;">
-      <div id="joy-knob" style="position:absolute;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.78);"></div>
+    <div id="joy-base" style="position:fixed;left:20px;bottom:24px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,0.22);border:2px solid rgba(255,255,255,0.55);touch-action:none;z-index:9999;user-select:none;">
+      <div id="joy-knob" style="position:absolute;left:34px;top:34px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.85);pointer-events:none;"></div>
     </div>
-    <button id="mob-interact" style="display:none;position:fixed;right:24px;bottom:98px;padding:12px 18px;border-radius:24px;border:none;background:#26a69a;color:#fff;font-weight:bold;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,0.35);z-index:20;">開啟故事</button>
-    <button id="mob-jump" style="position:fixed;right:24px;bottom:28px;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,0.5);background:rgba(255,255,255,0.22);color:#fff;font-weight:bold;font-size:14px;touch-action:none;z-index:20;">跳躍</button>
+    <button type="button" id="mob-interact" style="display:none;position:fixed;right:20px;bottom:104px;max-width:210px;padding:12px 16px;border-radius:24px;border:none;background:#26a69a;color:#fff;font-weight:bold;font-size:14px;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,0.4);z-index:9999;touch-action:manipulation;cursor:pointer;">查看故事</button>
+    <button type="button" id="mob-jump" style="position:fixed;right:20px;bottom:26px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(255,255,255,0.25);color:#fff;font-weight:bold;font-size:14px;touch-action:manipulation;z-index:9999;user-select:none;">跳躍</button>
   `;
   document.body.appendChild(mobileUI);
 
@@ -646,18 +646,20 @@ if (isTouchDevice) {
 
   joyBase.addEventListener('touchstart', e => {
     e.preventDefault();
+    e.stopPropagation();
     const t = e.changedTouches[0];
     joyTouchId = t.identifier;
   }, { passive: false });
 
   joyBase.addEventListener('touchmove', e => {
     e.preventDefault();
+    e.stopPropagation();
     for (const t of e.changedTouches) {
       if (t.identifier === joyTouchId) {
         const rect = joyBase.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
-        const maxR = 36;
+        const maxR = 38;
         let dx = t.clientX - cx, dy = t.clientY - cy;
         const dist = Math.hypot(dx, dy);
         if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
@@ -679,20 +681,33 @@ if (isTouchDevice) {
   joyBase.addEventListener('touchend', resetJoy);
   joyBase.addEventListener('touchcancel', resetJoy);
 
-  document.getElementById('mob-jump').addEventListener('touchstart', e => {
+  const jumpBtn = document.getElementById('mob-jump');
+  jumpBtn.addEventListener('touchstart', e => {
     e.preventDefault();
+    e.stopPropagation();
     if (grounded && !isModalOpen) { vy = 7.8; grounded = false; }
   }, { passive: false });
 
-  document.getElementById('mob-interact').addEventListener('click', () => {
-    if (isModalOpen) closeModal(); else if (nearest) openModal(nearest);
-  });
+  const mobInteractBtn = document.getElementById('mob-interact');
+  const triggerMobInteract = e => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isModalOpen) closeModal();
+    else if (nearest) openModal(nearest);
+  };
+  mobInteractBtn.addEventListener('touchstart', triggerMobInteract, { passive: false });
+  mobInteractBtn.addEventListener('click', triggerMobInteract);
 
+  // Canvas Touch: Drag to rotate camera, Quick Tap to open nearest story
+  renderer.domElement.style.touchAction = 'none';
   renderer.domElement.addEventListener('touchstart', e => {
     if (isModalOpen) return;
     for (const t of e.changedTouches) {
       if (t.identifier !== joyTouchId && lookTouchId === null) {
-        lookTouchId = t.identifier; px = t.clientX; py = t.clientY;
+        lookTouchId = t.identifier;
+        px = tapStartX = t.clientX;
+        py = tapStartY = t.clientY;
+        tapStartTime = performance.now();
       }
     }
   }, { passive: true });
@@ -701,8 +716,8 @@ if (isTouchDevice) {
     if (isModalOpen) return;
     for (const t of e.changedTouches) {
       if (t.identifier === lookTouchId) {
-        camYaw -= (t.clientX - px) * 0.007;
-        camPitch = Math.max(0.08, Math.min(0.85, camPitch + (t.clientY - py) * 0.0055));
+        camYaw -= (t.clientX - px) * 0.0075;
+        camPitch = Math.max(0.08, Math.min(0.85, camPitch + (t.clientY - py) * 0.006));
         px = t.clientX; py = t.clientY;
       }
     }
@@ -710,7 +725,14 @@ if (isTouchDevice) {
 
   const endLook = e => {
     for (const t of e.changedTouches) {
-      if (t.identifier === lookTouchId) lookTouchId = null;
+      if (t.identifier === lookTouchId) {
+        const moved = Math.hypot(t.clientX - tapStartX, t.clientY - tapStartY);
+        const elapsed = performance.now() - tapStartTime;
+        if (moved < 12 && elapsed < 300 && nearest && !isModalOpen) {
+          openModal(nearest);
+        }
+        lookTouchId = null;
+      }
     }
   };
   renderer.domElement.addEventListener('touchend', endLook);
@@ -736,6 +758,8 @@ function openModal(item) {
   }
   document.getElementById('story-modal').style.display = 'block';
   document.getElementById('interact-prompt').style.display = 'none';
+  const mobBtn = document.getElementById('mob-interact');
+  if (mobBtn) mobBtn.style.display = 'none';
   playBeep(520, 0.2);
 
   if (!collected.has(item.id)) {
@@ -757,16 +781,24 @@ function closeModal() {
   }
 }
 
-document.getElementById('close-story-btn')?.addEventListener('click', closeModal);
-document.getElementById('continue-btn')?.addEventListener('click', () => { document.getElementById('completion-banner').style.display = 'none'; });
-document.getElementById('start-btn')?.addEventListener('click', () => { document.getElementById('intro-screen').style.display = 'none'; initAudio(); });
-document.getElementById('view-photo-btn')?.addEventListener('click', () => {
+// Bind both click and touchend for reliable mobile button response
+function bindTap(id, fn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.touchAction = 'manipulation';
+  el.addEventListener('click', fn);
+}
+
+bindTap('close-story-btn', closeModal);
+bindTap('continue-btn', () => { document.getElementById('completion-banner').style.display = 'none'; });
+bindTap('start-btn', () => { document.getElementById('intro-screen').style.display = 'none'; initAudio(); });
+bindTap('view-photo-btn', () => {
   if (!currentPhoto) return;
   document.getElementById('lightbox-img').src = currentPhoto.url;
   document.getElementById('lightbox-caption').textContent = currentPhoto.cap;
   document.getElementById('photo-lightbox').style.display = 'flex';
 });
-document.getElementById('close-lightbox-btn')?.addEventListener('click', () => { document.getElementById('photo-lightbox').style.display = 'none'; });
+bindTap('close-lightbox-btn', () => { document.getElementById('photo-lightbox').style.display = 'none'; });
 
 function hitWall(nx, nz) {
   if (nx < -120 || nx > 195 || nz < -68 || nz > 42) return true;
@@ -779,13 +811,11 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.getElapsedTime();
 
-  // Bus 3 Eastbound (stops at Zviņu iela X=28.5, then continues past courtyard blocks & lawn to Birutas Baumanes aleja)
   const ec = t % 60;
   if (ec < 3.5) busEastbound.position.set(28.5, 0, -15.8);
   else if (ec < 24) busEastbound.position.set(28.5 + ((ec - 3.5) / 20.5) * 170, 0, -15.8);
   else busEastbound.position.set(-130 + ((ec - 24) / 36) * 158.5, 0, -15.8);
 
-  // Return Bus 3 Westbound (stops at Zviņu iela shelter between Mego & Stadium at X=-81)
   const wc = (t + 30) % 60;
   busWestbound.position.set(wc < 3.5 ? -81 : 195 - ((wc - 3.5) / 56.5) * 325, 0, -20.2);
 

@@ -2,9 +2,52 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>DAUGAVGRĪVA | Baltic Placemaking Archive</title>
   <style>
+    <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      overflow: hidden;
+      background-color: #1c2226;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #e4e8ec;
+      touch-action: manipulation;
+    }
+    canvas { display: block; touch-action: none; }
+
+    /* 手機版螢幕適配：確保開始按鈕與故事卡片不會被擠出畫面、不會擋住觸控 */
+    @media (max-width: 900px) {
+      #intro-screen {
+        padding: 16px !important;
+        overflow-y: auto !important;
+        align-items: flex-start !important;
+      }
+      #intro-screen > div {
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 20px !important;
+        margin: auto 0;
+      }
+      #start-btn, button {
+        touch-action: manipulation !important;
+        cursor: pointer;
+        position: relative;
+        z-index: 10000;
+      }
+      #story-modal {
+        width: 92vw !important;
+        max-height: 82vh !important;
+        overflow-y: auto !important;
+        padding: 16px !important;
+      }
+      #quest-panel, #hud-panel {
+        max-width: 46vw !important;
+        font-size: 11px !important;
+        padding: 8px !important;
+      }
+    }
+  </style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
       overflow: hidden;
