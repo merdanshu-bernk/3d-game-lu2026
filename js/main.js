@@ -606,9 +606,10 @@ kidsTarget.ring = interactables[interactables.length - 1].ring;
 addTarget('frag-woodhouse', colorfulAptMesh, 114, -10, 6.5, 'SOVIET COURTYARD HOUSING · ZVIŅU TO BIRUTAS ALEJA', 'Courtyard Blocks & Detached Villas',
   'Past Zviņu iela, square (口) and U-shaped (ㄇ) apartment complexes with colorful balcony panels face a row of fenced detached houses before opening onto a broad green lawn toward Birutas Baumanes aleja.');
 
-// 10. INPUT, MODALS & ANIMATION LOOP
+// 10. INPUT (DESKTOP + MOBILE TOUCH CONTROLS), MODALS & ANIMATION LOOP
 const keys = {};
 let isModalOpen = false, nearest = null, currentPhoto = null, camYaw = 1.35, camPitch = 0.36, dragging = false, px = 0, py = 0, vy = 0, grounded = true;
+let joyX = 0, joyY = 0, lookTouchId = null, joyTouchId = null;
 const collected = new Set();
 
 window.addEventListener('keydown', e => {
@@ -625,6 +626,96 @@ window.addEventListener('mousemove', e => {
   px = e.clientX; py = e.clientY;
 });
 window.addEventListener('mouseup', () => { dragging = false; });
+
+// Mobile Touch UI (Virtual Joystick + Jump & Interact Buttons)
+const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+if (isTouchDevice) {
+  const mobileUI = document.createElement('div');
+  mobileUI.id = 'mobile-controls';
+  mobileUI.innerHTML = `
+    <div id="joy-base" style="position:fixed;left:22px;bottom:26px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,0.18);border:2px solid rgba(255,255,255,0.45);touch-action:none;z-index:20;">
+      <div id="joy-knob" style="position:absolute;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.78);"></div>
+    </div>
+    <button id="mob-interact" style="display:none;position:fixed;right:24px;bottom:98px;padding:12px 18px;border-radius:24px;border:none;background:#26a69a;color:#fff;font-weight:bold;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,0.35);z-index:20;">開啟故事</button>
+    <button id="mob-jump" style="position:fixed;right:24px;bottom:28px;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,0.5);background:rgba(255,255,255,0.22);color:#fff;font-weight:bold;font-size:14px;touch-action:none;z-index:20;">跳躍</button>
+  `;
+  document.body.appendChild(mobileUI);
+
+  const joyBase = document.getElementById('joy-base');
+  const joyKnob = document.getElementById('joy-knob');
+
+  joyBase.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    joyTouchId = t.identifier;
+  }, { passive: false });
+
+  joyBase.addEventListener('touchmove', e => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyTouchId) {
+        const rect = joyBase.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = 36;
+        let dx = t.clientX - cx, dy = t.clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        joyX = dx / maxR;
+        joyY = dy / maxR;
+      }
+    }
+  }, { passive: false });
+
+  const resetJoy = e => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyTouchId) {
+        joyTouchId = null; joyX = 0; joyY = 0;
+        joyKnob.style.transform = 'translate(0px, 0px)';
+      }
+    }
+  };
+  joyBase.addEventListener('touchend', resetJoy);
+  joyBase.addEventListener('touchcancel', resetJoy);
+
+  document.getElementById('mob-jump').addEventListener('touchstart', e => {
+    e.preventDefault();
+    if (grounded && !isModalOpen) { vy = 7.8; grounded = false; }
+  }, { passive: false });
+
+  document.getElementById('mob-interact').addEventListener('click', () => {
+    if (isModalOpen) closeModal(); else if (nearest) openModal(nearest);
+  });
+
+  renderer.domElement.addEventListener('touchstart', e => {
+    if (isModalOpen) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier !== joyTouchId && lookTouchId === null) {
+        lookTouchId = t.identifier; px = t.clientX; py = t.clientY;
+      }
+    }
+  }, { passive: true });
+
+  renderer.domElement.addEventListener('touchmove', e => {
+    if (isModalOpen) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === lookTouchId) {
+        camYaw -= (t.clientX - px) * 0.007;
+        camPitch = Math.max(0.08, Math.min(0.85, camPitch + (t.clientY - py) * 0.0055));
+        px = t.clientX; py = t.clientY;
+      }
+    }
+  }, { passive: true });
+
+  const endLook = e => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === lookTouchId) lookTouchId = null;
+    }
+  };
+  renderer.domElement.addEventListener('touchend', endLook);
+  renderer.domElement.addEventListener('touchcancel', endLook);
+}
 
 function openModal(item) {
   isModalOpen = true;
@@ -720,6 +811,8 @@ function animate() {
     if (keys['KeyS'] || keys['ArrowDown']) dir.sub(fwd);
     if (keys['KeyA'] || keys['ArrowLeft']) dir.add(right);
     if (keys['KeyD'] || keys['ArrowRight']) dir.sub(right);
+    if (Math.abs(joyY) > 0.12) dir.addScaledVector(fwd, -joyY);
+    if (Math.abs(joyX) > 0.12) dir.addScaledVector(right, -joyX);
 
     const spd = (keys['ShiftLeft'] || keys['ShiftRight']) ? 13 : 7.2;
     if (dir.lengthSq() > 0) {
@@ -744,11 +837,16 @@ function animate() {
     if (dSq < item.rSq && dSq < best) { best = dSq; nearest = item; }
   }
   const prompt = document.getElementById('interact-prompt');
+  const mobBtn = document.getElementById('mob-interact');
   if (prompt) {
     if (nearest && !isModalOpen) {
       prompt.style.display = 'block';
       prompt.innerHTML = `<kbd>E</kbd> ${nearest.title}`;
-    } else prompt.style.display = 'none';
+      if (mobBtn) { mobBtn.style.display = 'block'; mobBtn.textContent = `查看：${nearest.title}`; }
+    } else {
+      prompt.style.display = 'none';
+      if (mobBtn) mobBtn.style.display = 'none';
+    }
   }
 
   const look = new THREE.Vector3(player.position.x, player.position.y + 1.8, player.position.z);
