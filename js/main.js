@@ -637,7 +637,7 @@ function addTarget(id, mesh, x, z, r, cat, title, pages, photo = null, cap = '',
   interactables.push({ id, mesh, pos: new THREE.Vector3(x, 1, z), rSq: r * r, cat, title, pages, photo, cap, topics, ring });
 }
 
-addTarget('frag-abandoned', abandonedMesh, 18, -11.5, 5.5, 'URBAN MEMORY · ZVIŅU IELA STOP', 'Abandoned Kindergarten & Sandy Yard', [
+addTarget('frag-abandoned', abandonedMesh, 18, -11.5, 5.5, 'URBAN MEMORY · ZVIŅU IELA STOP', 'Abandoned Kindergarten', [
   'Right beside the Zviņu iela bus stop, a low gray fence encloses a sandy playground with a slide, seesaw, and pull-up bars.',
   'Set back behind the yard stands the white former kindergarten building—a quiet remnant of Soviet-era neighborhood infrastructure.'
 ], './photos/kindergarten.jpg', 'Abandoned Kindergarten & Sandy Yard');
