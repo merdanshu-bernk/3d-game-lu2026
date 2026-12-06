@@ -786,7 +786,7 @@ const kidsTarget = {
     '"We just finished classes at Rīgas Daugavgrīvas pamatskola and were counting coins for ice cream!"',
     '"Sometimes we go to Mego, sometimes Maxima across the street—depending on which one has our favorite cones."'
   ],
-  photo: './photos/stadium_sign.jpg', cap: 'Rīgas Daugavgrīvas School', ring: null
+  photo: './photos/road.jpg', cap: 'Rīgas Daugavgrīvas School', ring: null
 };
 addTarget(kidsTarget.id, kids, -6, -24, 5.0, kidsTarget.cat, kidsTarget.title, kidsTarget.pages, kidsTarget.photo, kidsTarget.cap);
 kidsTarget.ring = interactables[interactables.length - 1].ring;
