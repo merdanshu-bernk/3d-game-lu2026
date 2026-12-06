@@ -650,10 +650,7 @@ addTarget('frag-clinic', clinicMesh, -38, -1, 6.2, 'HEALTHCARE · RECESSED COURT
 // Two Young Ladies Outside Mego: Long Black Hair & Long Blonde Hair
 const w1 = makePerson(0x37474f, 0x1b1614, 1, false, true); w1.position.set(-88.5, 0, -23.2);
 const w2 = makePerson(0x5c6bc0, 0xe6c35c, 1, false, true); w2.position.set(-90.0, 0, -23.2);
-addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Young Ladies Standing Outside Mego', [
-  '"Directly across from Maxima X, this corner outside Mego is where we always bump into neighbors after picking up groceries."',
-  '"Right next to us is the Omniva parcel locker and the sheltered Zviņu iela bus stop—everything in the neighborhood passes through here."'
-], './photos/mego.jpg', 'Mego & Omniva on Parādes iela');
+
 addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Young Ladies Standing Outside Mego', [
   '"Directly across from Maxima X, this corner outside Mego is where we always bump into neighbors after picking up groceries."',
   '"Right next to us is the Omniva parcel locker and the sheltered Zviņu iela bus stop—everything in the neighborhood passes through here."'
@@ -661,7 +658,7 @@ addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Youn
 
 addTarget('frag-board', noticeBoardMesh, -83.8, -22.5, 4.2, 'COMMUNITY ARCHIVE · NOTICE BOARD', 'Daugavgrīva Historical Archive', [
   'Select a topic below to explore the history, origins, and transformation of Daugavgrīva.'
-], './photos/board.jpg', 'Community Notice Board by Mego', [
+], null, '', [
   {
     label: '1. Location & Significance',
     pages: [
