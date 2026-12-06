@@ -111,6 +111,13 @@ function getFacadeMat(hex, cols = 6, rows = 4, colorfulBalconies = false) {
         ctx.fillRect(x + pw * 0.1, y + ph * 0.52, pw * 0.8, ph * 0.42);
         ctx.strokeStyle = 'rgba(0,0,0,0.35)';
         ctx.strokeRect(x + pw * 0.1, y + ph * 0.52, pw * 0.8, ph * 0.42);
+        // Protective balcony shields / enclosures on selected units
+        if ((r + col) % 3 === 0) {
+          ctx.fillStyle = 'rgba(215, 228, 235, 0.72)';
+          ctx.fillRect(x + pw * 0.1, y + ph * 0.14, pw * 0.8, ph * 0.38);
+          ctx.strokeStyle = '#eceff1';
+          ctx.strokeRect(x + pw * 0.1, y + ph * 0.14, pw * 0.8, ph * 0.38);
+        }
       }
     }
   }
@@ -201,7 +208,7 @@ addRoad(-116, -12, 8.0, 150, 'Plēksnes iela', true);
 addRoad(48, -12, 6.5, 150, 'Zviņu iela', true);
 addRoad(178, -12, 7.5, 155, 'Birutas Baumanes aleja', true);
 
-// 5. BUS STOPS
+// 5. BUS STOPS & ARRIVAL NOTICE BOARD
 function createBusStopPole(x, z, stopName, rotY = 0) {
   const g = new THREE.Group();
   g.position.set(x, 0, z); g.rotation.y = rotY;
@@ -232,6 +239,28 @@ function createBusStopPole(x, z, stopName, rotY = 0) {
 
 createBusStopPole(28.5, -12.6, 'Zviņu\niela', 0);
 
+// Community Notice Board right next to the Zviņu iela arrival bus stop (X = 31.2, Z = -12.6)
+const woodPostMat = new THREE.MeshLambertMaterial({ color: 0x5d4037 });
+addBox(30.35, 1.15, -12.6, 0.1, 2.3, 0.1, woodPostMat, false);
+addBox(32.05, 1.15, -12.6, 0.1, 2.3, 0.1, woodPostMat, false);
+addBox(31.2, 2.28, -12.6, 1.95, 0.14, 0.35, matRoof, false);
+
+const bCanvas = document.createElement('canvas'); bCanvas.width = 256; bCanvas.height = 192;
+const bCtx = bCanvas.getContext('2d');
+bCtx.fillStyle = '#a67b5b'; bCtx.fillRect(0, 0, 256, 192);
+bCtx.strokeStyle = '#4e342e'; bCtx.lineWidth = 10; bCtx.strokeRect(0, 0, 256, 192);
+[
+  [20, 20, 62, 74, '#f5f5f5'], [94, 22, 68, 66, '#fff3cd'], [174, 20, 60, 78, '#e3f2fd'],
+  [24, 108, 76, 62, '#ffebee'], [114, 102, 54, 68, '#e8f5e9'], [180, 110, 54, 58, '#ffffff']
+].forEach(([px, py, pw, ph, col]) => {
+  bCtx.fillStyle = col; bCtx.fillRect(px, py, pw, ph);
+  bCtx.fillStyle = '#546e7a'; bCtx.fillRect(px + 8, py + 10, pw - 16, 8);
+  bCtx.fillStyle = '#90a4ae'; bCtx.fillRect(px + 8, py + 24, pw - 22, 6);
+  bCtx.fillRect(px + 8, py + 36, pw - 18, 6);
+});
+const boardMat = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(bCanvas) });
+const noticeBoardMesh = addBox(31.2, 1.5, -12.6, 1.65, 1.2, 0.12, boardMat);
+
 function createBusShelter(x, z, stopName) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -251,7 +280,6 @@ function createBusShelter(x, z, stopName) {
 createBusShelter(-81, -24.5, 'Zviņu\niela');
 
 // 6. SOUTH SIDE SEQUENCE
-// 1. Abandoned Kindergarten: Front Sandy Yard with Slide, Seesaw & Pull-up Bars + Low Gray Fence + White Schoolhouse in Back
 addBox(18, 0.05, -8.5, 16, 0.1, 8.5, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
 
 const rustMetal = new THREE.MeshLambertMaterial({ color: 0x6d7578 });
@@ -306,19 +334,14 @@ addBox(18, 0.65, 7.5, 17.0, 1.3, 0.14, lowFenceMat);
 const abandonedMesh = addBox(18, 2.8, 1.5, 15, 5.6, 10, getFacadeMat(0xe5e8ea, 5, 2));
 addBox(18, 5.7, 1.5, 15.6, 0.25, 10.6, matRoof, false);
 
-// White Apartment between Zviņu iela bus stop (X=28.5) and Zviņu iela road (X=48)
 addBox(37.5, 6.5, -5, 12, 13, 9, getFacadeMat(0xe6eaed, 4, 5));
-
-// Grove of Trees (X = 1 to 8) -> White Apt (X = -7) -> Red Apt (X = -21)
 addBox(-7, 6.5, -5, 12, 13, 9, getFacadeMat(0xe2e6e8, 4, 5));
 addBox(-21, 6.5, -5, 12, 13, 9, getFacadeMat(0xb55d3d, 4, 5));
 
-// Recessed Medical Center & Aptieka (X = -38, set back at Z = 6)
 addBox(-38, 0.045, -6, 16, 0.09, 12, matAsphalt, false);
 const clinicMesh = addBox(-38, 5.75, 6, 16, 11.5, 10, getFacadeMat(0xbcc2c4, 5, 4));
 addSign(-38, 12.2, 0.8, 15, 2.0, makeTextTex('MEDICĪNAS CENTRS  APTIEKA', '#dce4e8', '#8c3b3b', 768, 96, 36), Math.PI);
 
-// Long Horizontal White Residential Building (X = -58)
 addBox(-58, 4.2, -5, 20, 8.4, 9, getFacadeMat(0xe6eaed, 7, 3));
 
 // Parking Lot "P" (X = -76) with 3 Parked Cars
@@ -342,11 +365,11 @@ function createParkedCar(cx, cz, bodyHex) {
   scene.add(car);
   colliders.push({ minX: cx - 1.1, maxX: cx + 1.1, minZ: cz - 2.1, maxZ: cz + 2.1 });
 }
-createParkedCar(-78.5, -4.5, 0x90a4ae); // Silver sedan
-createParkedCar(-75.2, -5.0, 0x1e3a5f); // Dark blue hatchback
-createParkedCar(-71.8, -4.2, 0x7a2e2e); // Burgundy sedan
+createParkedCar(-78.5, -4.5, 0x90a4ae);
+createParkedCar(-75.2, -5.0, 0x1e3a5f);
+createParkedCar(-71.8, -4.2, 0x7a2e2e);
 
-// Maxima X with Detailed Glass Doors, Display Windows & Canopy (X = -96)
+// Maxima X (X = -96)
 const maximaSideMat = new THREE.MeshLambertMaterial({ color: 0x42494f });
 const maximaFrontMat = makeShopFrontMat('#42494f', '#1e3a6e');
 addBox(-96, 3.1, -6, 18, 6.2, 11, [maximaSideMat, maximaSideMat, maximaSideMat, maximaSideMat, maximaSideMat, maximaFrontMat]);
@@ -357,8 +380,7 @@ addBox(-96, 1.4, -11.58, 3.4, 2.7, 0.14, glassDoorMat, false);
 addBox(-96, 1.4, -11.64, 0.12, 2.7, 0.18, frameMat, false);
 addBox(-96, 2.85, -12.1, 4.4, 0.16, 1.1, new THREE.MeshLambertMaterial({ color: 0x1e3a6e }), false);
 
-// 7. EAST OF ZVIŅU IELA (X = 52 TO 175):
-// SOUTH SIDE: 口-SHAPED APARTMENT COMPLEX -> ㄇ-SHAPED APARTMENT COMPLEX -> LARGE GREEN LAWN -> BIRUTAS BAUMANES ALEJA
+// 7. EAST OF ZVIŅU IELA (X = 52 TO 175): APARTMENTS + FULL VILLA DISTRICT
 const aptColorMat = getFacadeMat(0xc5cacd, 6, 5, true);
 const aptWhiteMat = getFacadeMat(0xe2e6e8, 6, 5);
 addBox(72, 6.5, -6, 30, 13, 7, aptColorMat);
@@ -374,8 +396,6 @@ addBox(114, 0.05, 6.5, 16, 0.1, 23, new THREE.MeshLambertMaterial({ color: 0x4b6
 
 addBox(153, 0.06, 8, 38, 0.12, 42, new THREE.MeshLambertMaterial({ color: 0x52754f }), false);
 
-// NORTH SIDE OPPOSITE APARTMENT COMPLEXES (X = 55 to 170):
-// FULL VILLA DISTRICT (TWO ROWS OF VARIED DETACHED HOUSES WITH WHITE OR WOODEN FENCES)
 function createDetachedHouse(x, z, style, fenceType = 'white') {
   const fMat = fenceType === 'white'
     ? new THREE.MeshLambertMaterial({ color: 0xf0f4f7 })
@@ -411,20 +431,17 @@ function createDetachedHouse(x, z, style, fenceType = 'white') {
   }
 }
 
-// Front Row of Villas (Z = -31)
 [
   [58, -31, 1, 'white'], [74, -31, 2, 'wood'], [90, -31, 3, 'white'], [106, -31, 4, 'wood'],
   [122, -31, 2, 'white'], [138, -31, 1, 'wood'], [154, -31, 3, 'white'], [168, -31, 4, 'wood']
 ].forEach(([vx, vz, st, fn]) => createDetachedHouse(vx, vz, st, fn));
 
-// Second Row of Villas Filling the Inner Block toward Slimnīcas iela (Z = -48)
 [
   [60, -48, 3, 'wood'], [76, -48, 4, 'white'], [92, -48, 1, 'wood'], [108, -48, 2, 'white'],
   [124, -48, 3, 'wood'], [140, -48, 4, 'white'], [156, -48, 2, 'wood']
 ].forEach(([vx, vz, st, fn]) => createDetachedHouse(vx, vz, st, fn));
 
-// 8. NORTH SIDE WEST OF ZVIŅU IELA (MEGO + NOTICE BOARD -> SANDY WOODLAND BEHIND MEGO -> LEFT PARK & BROWN APTS -> STADIUM -> SCHOOL)
-// 1. Mego & Omniva (X = -96)
+// 8. NORTH SIDE WEST OF ZVIŅU IELA (MEGO -> SANDY WOODLAND -> LEFT PARK & BROWN APTS -> STADIUM -> SCHOOL)
 const megoSideMat = new THREE.MeshLambertMaterial({ color: 0xb0533c });
 const megoFrontMat = makeShopFrontMat('#b0533c', '#1b4f9c');
 addBox(-96, 3.8, -30, 18, 7.6, 12, [megoSideMat, megoSideMat, megoSideMat, megoSideMat, megoFrontMat, megoSideMat]);
@@ -434,29 +451,7 @@ addBox(-96, 1.4, -23.86, 0.12, 2.7, 0.18, frameMat, false);
 addBox(-96, 2.85, -23.4, 4.4, 0.16, 1.1, new THREE.MeshLambertMaterial({ color: 0x1b4f9c }), false);
 addBox(-86.2, 1.05, -26.2, 1.1, 2.1, 2.8, new THREE.MeshLambertMaterial({ color: 0xd49b27 }));
 
-// Community Notice Board right next to Mego (X = -83.8, Z = -23.5)
-const woodPostMat = new THREE.MeshLambertMaterial({ color: 0x5d4037 });
-addBox(-84.65, 1.15, -23.5, 0.1, 2.3, 0.1, woodPostMat, false);
-addBox(-82.95, 1.15, -23.5, 0.1, 2.3, 0.1, woodPostMat, false);
-addBox(-83.8, 2.28, -23.5, 1.95, 0.14, 0.35, matRoof, false);
-
-const bCanvas = document.createElement('canvas'); bCanvas.width = 256; bCanvas.height = 192;
-const bCtx = bCanvas.getContext('2d');
-bCtx.fillStyle = '#a67b5b'; bCtx.fillRect(0, 0, 256, 192);
-bCtx.strokeStyle = '#4e342e'; bCtx.lineWidth = 10; bCtx.strokeRect(0, 0, 256, 192);
-[
-  [20, 20, 62, 74, '#f5f5f5'], [94, 22, 68, 66, '#fff3cd'], [174, 20, 60, 78, '#e3f2fd'],
-  [24, 108, 76, 62, '#ffebee'], [114, 102, 54, 68, '#e8f5e9'], [180, 110, 54, 58, '#ffffff']
-].forEach(([px, py, pw, ph, col]) => {
-  bCtx.fillStyle = col; bCtx.fillRect(px, py, pw, ph);
-  bCtx.fillStyle = '#546e7a'; bCtx.fillRect(px + 8, py + 10, pw - 16, 8);
-  bCtx.fillStyle = '#90a4ae'; bCtx.fillRect(px + 8, py + 24, pw - 22, 6);
-  bCtx.fillRect(px + 8, py + 36, pw - 18, 6);
-});
-const boardMat = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(bCanvas) });
-const noticeBoardMesh = addBox(-83.8, 1.5, -23.5, 1.65, 1.2, 0.12, boardMat);
-
-// Sandy Ground & Trees Directly Behind Mego (X = -96, Z = -48)
+// Sandy Ground Directly Behind Mego (X = -96, Z = -48)
 addBox(-96, 0.05, -48, 22, 0.1, 20, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
 
 // Full Green Park & Playground Moved to the Left/West (X = -134, Z = -46)
@@ -471,13 +466,13 @@ addBox(-137.3, 0.85, -45, 0.12, 0.65, 2.6, new THREE.MeshLambertMaterial({ color
 addBox(-137, 0.5, -50, 0.7, 0.18, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
 addBox(-137.3, 0.85, -50, 0.12, 0.65, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
 
-// Row of Brown Apartment Buildings along Slimnīcas iela (Z = -65, X = -146 to -86)
+// Row of Brown Apartment Buildings along Slimnīcas iela (Z = -65)
 const brownAptMat = getFacadeMat(0x6b4735, 5, 5);
 addBox(-138, 6.5, -65, 18, 13, 9, brownAptMat);
 addBox(-116, 6.5, -65, 18, 13, 9, brownAptMat);
 addBox(-94, 6.5, -65, 18, 13, 9, brownAptMat);
 
-// 2. Stadium & Running Track with Green Ball-Stop Netting (X = -54)
+// Stadium & Running Track (X = -54)
 addBox(-54, 0.06, -34, 34, 0.12, 20, new THREE.MeshLambertMaterial({ color: 0x6e4d47 }), false);
 addBox(-54, 0.08, -34, 25, 0.15, 13, new THREE.MeshLambertMaterial({ color: 0x4a6348 }), false);
 addSign(-71.2, 1.5, -29, 4.2, 2.1, makeTextTex('RĪGAS FUTBOLA SKOLAS\nSPORTA BĀZE "DAUGAVGRĪVA"', '#167596', '#fff', 512, 256, 30), -Math.PI / 2);
@@ -509,15 +504,15 @@ scene.add(netNorth, netWest, netEast, netSouthL, netSouthR);
   addBox(px, 2.1, pz, 0.14, 4.2, 0.14, netPostMat, false);
 });
 
-// 3. Rīga Daugavgrīva School (X = -6)
+// Rīga Daugavgrīva School (X = -6)
 addBox(-6, 4.75, -34, 22, 9.5, 14, getFacadeMat(0x8d9499, 7, 3));
 addSign(-6, 8.2, -26.8, 12, 1.6, makeTextTex('RĪGAS DAUGAVGRĪVAS PAMATSKOLA', '#1e3a6e', '#ffffff', 512, 96, 30));
 
-// Red/White Apartments before Zviņu iela (X = 22 & X = 38)
+// Red/White Apartments before Zviņu iela
 addBox(22, 6.5, -30, 13, 13, 9, getFacadeMat(0xb55d3d, 5, 5));
 addBox(38, 6.5, -30, 13, 13, 9, getFacadeMat(0xe2e6e8, 5, 5));
 
-// Rich Green, Yellow & Bare Dead Trees
+// Trees
 const trunkMat = new THREE.MeshLambertMaterial({ color: 0x3e3631 });
 const deadWoodMat = new THREE.MeshLambertMaterial({ color: 0x5c534c });
 const greenLeafMat = new THREE.MeshLambertMaterial({ color: 0x3b5943 });
@@ -558,7 +553,7 @@ function spawnTree(tx, tz, type = 'green') {
   [54, -11, 'yellow'], [92, -11, 'green'], [132, -11, 'dead'], [145, 2, 'yellow'], [162, 12, 'green'], [150, 22, 'yellow']
 ].forEach(([tx, tz, type]) => spawnTree(tx, tz, type));
 
-// 9. PROTAGONIST, AMBIENT PEDESTRIANS, BUS 3 & STORY FRAGMENTS
+// 9. PROTAGONIST, AMBIENT PEDESTRIANS, ELDERS AT BUS STOP, BUS 3 & STORY FRAGMENTS
 function makePerson(coatHex, hairHex, scale = 1, sit = false, longHair = false) {
   const g = new THREE.Group(); g.scale.set(scale, scale, scale);
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.95, 0.35), new THREE.MeshLambertMaterial({ color: coatHex }));
@@ -587,23 +582,46 @@ player.children[2].material.color.setHex(0x4a2e1b);
 player.position.set(28.5, 0, -13.5);
 player.rotation.y = -Math.PI / 2;
 
-// 6 Non-Interactable Pedestrians — Each with a Distinct Coat Color
+function attachSpeechBubble(personGroup, text, width = 4.6, yPos = 2.65) {
+  const spr = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: makeTextTex(text, 'rgba(245,248,250,0.92)', '#1c252c', 640, 96, 26),
+      transparent: true
+    })
+  );
+  spr.scale.set(width, 0.72, 1);
+  spr.position.y = yPos;
+  personGroup.add(spr);
+}
+
+// Non-Interactable Pedestrians — Each with a Distinct Coat Color
 const standingPedestrians = [
-  { x: -79.2, z: -24.2, rot: 0, coat: 0x2e5e4e, hair: 0x3e2723 },       // Forest green coat (Bus shelter)
-  { x: -101.5, z: -12.2, rot: Math.PI, coat: 0x8e3b46, hair: 0xd4b468 }, // Burgundy coat (Outside Maxima X)
-  { x: 35.0, z: -12.8, rot: -Math.PI / 2, coat: 0xc49a3a, hair: 0x1b1b1b } // Mustard yellow coat (Zviņu corner)
+  { x: -79.2, z: -24.2, rot: 0, coat: 0x2e5e4e, hair: 0x3e2723 },
+  { x: -101.5, z: -12.2, rot: Math.PI, coat: 0x8e3b46, hair: 0xd4b468 },
+  { x: 35.0, z: -12.8, rot: -Math.PI / 2, coat: 0xc49a3a, hair: 0x1b1b1b, msg: '"Welcome to Daugavgrīva!"' }
 ];
 standingPedestrians.forEach(p => {
   const m = makePerson(p.coat, p.hair);
   m.position.set(p.x, 0, p.z);
   m.rotation.y = p.rot;
+  if (p.msg) attachSpeechBubble(m, p.msg, 4.3, 2.65);
 });
 
+// Two Elderly Residents Waiting at the Sheltered Bus Stop (X = -81, Z = -24.5)
+const elderStanding = makePerson(0x4a5d6e, 0xeceff1);
+elderStanding.position.set(-82.4, 0, -24.1);
+elderStanding.rotation.y = 0;
+
+const elderSitting = makePerson(0x7c584c, 0xcfd8dc, 1, true);
+elderSitting.position.set(-80.4, 0.05, -24.85);
+elderSitting.rotation.y = 0;
+
 const walkers = [
-  { mesh: makePerson(0x2b4c7e, 0x211814), minX: -68, maxX: -12, z: -12.6, speed: 0.14, phase: 0.2 }, // Navy blue coat
-  { mesh: makePerson(0xb56544, 0xc9a85c), minX: 55, maxX: 135, z: -12.6, speed: 0.11, phase: 1.5 },  // Terracotta coat
-  { mesh: makePerson(0x6c5b7b, 0x3e2723), minX: -72, maxX: -28, z: -23.6, speed: 0.13, phase: 2.8 }  // Plum gray coat
+  { mesh: makePerson(0x2b4c7e, 0x211814), minX: -68, maxX: -12, z: -12.6, speed: 0.14, phase: 0.2 },
+  { mesh: makePerson(0xb56544, 0xc9a85c), minX: 55, maxX: 135, z: -12.6, speed: 0.11, phase: 1.5 },
+  { mesh: makePerson(0x6c5b7b, 0x3e2723), minX: -72, maxX: -28, z: -23.6, speed: 0.13, phase: 2.8 }
 ];
+attachSpeechBubble(walkers[0].mesh, '"Most people gather around Maxima and Mego!"', 5.6, 2.65);
 
 function makeBus() {
   const g = new THREE.Group();
@@ -637,26 +655,7 @@ function addTarget(id, mesh, x, z, r, cat, title, pages, photo = null, cap = '',
   interactables.push({ id, mesh, pos: new THREE.Vector3(x, 1, z), rSq: r * r, cat, title, pages, photo, cap, topics, ring });
 }
 
-addTarget('frag-abandoned', abandonedMesh, 18, -11.5, 5.5, 'URBAN MEMORY · ZVIŅU IELA STOP', 'Abandoned Kindergarten', [
-  'Right beside the Zviņu iela bus stop, a low gray fence encloses a sandy playground with a slide, seesaw, and pull-up bars.',
-  'Set back behind the yard stands the white former kindergarten building—a quiet remnant of Soviet-era neighborhood infrastructure.'
-], './photos/kindergarten.jpg', 'Abandoned Kindergarten & Sandy Yard');
-
-addTarget('frag-clinic', clinicMesh, -38, -1, 6.2, 'HEALTHCARE · RECESSED COURTYARD', 'Medicīnas Centrs & Aptieka', [
-  'Walking back toward where Bus 3 came from—past the white and red apartment blocks—this outpatient clinic sits recessed behind a quiet courtyard.',
-  'Residents from surrounding blocks rely on its local pharmacy and daily family medicine services without traveling into central Riga.'
-], './photos/clinic.jpg', 'Medicīnas Centrs');
-
-// Two Young Ladies Outside Mego: Long Black Hair & Long Blonde Hair
-const w1 = makePerson(0x37474f, 0x1b1614, 1, false, true); w1.position.set(-88.5, 0, -23.2);
-const w2 = makePerson(0x5c6bc0, 0xe6c35c, 1, false, true); w2.position.set(-90.0, 0, -23.2);
-
-addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Young Ladies Standing Outside Mego', [
-  '"Directly across from Maxima X, this corner outside Mego is where we always bump into neighbors after picking up groceries."',
-  '"Right next to us is the Omniva parcel locker and the sheltered Zviņu iela bus stop—everything in the neighborhood passes through here."'
-], './photos/mego.jpg', 'Mego & Omniva on Parādes iela');
-
-addTarget('frag-board', noticeBoardMesh, -83.8, -22.5, 4.2, 'COMMUNITY ARCHIVE · NOTICE BOARD', 'Daugavgrīva Historical Archive', [
+addTarget('frag-board', noticeBoardMesh, 31.2, -13.6, 4.2, 'COMMUNITY ARCHIVE · NOTICE BOARD', 'Daugavgrīva Historical Archive', [
   'Select a topic below to explore the history, origins, and transformation of Daugavgrīva.'
 ], null, '', [
   {
@@ -695,6 +694,24 @@ addTarget('frag-board', noticeBoardMesh, -83.8, -22.5, 4.2, 'COMMUNITY ARCHIVE �
     ]
   }
 ]);
+
+addTarget('frag-abandoned', abandonedMesh, 18, -11.5, 5.5, 'URBAN MEMORY · ZVIŅU IELA STOP', 'Abandoned Kindergarten & Sandy Yard', [
+  'Right beside the Zviņu iela bus stop, a low gray fence encloses a sandy playground with a slide, seesaw, and pull-up bars.',
+  'Set back behind the yard stands the white former kindergarten building—a quiet remnant of Soviet-era neighborhood infrastructure.'
+], './photos/kindergarten.jpg', 'Abandoned Kindergarten & Sandy Yard');
+
+addTarget('frag-clinic', clinicMesh, -38, -1, 6.2, 'HEALTHCARE · RECESSED COURTYARD', 'Medicīnas Centrs & Aptieka', [
+  'Walking back toward where Bus 3 came from—past the white and red apartment blocks—this outpatient clinic sits recessed behind a quiet courtyard.',
+  'Residents from surrounding blocks rely on its local pharmacy and daily family medicine services without traveling into central Riga.'
+], './photos/clinic.jpg', 'Medicīnas Centrs');
+
+// Two Young Ladies Outside Mego: Long Black Hair & Long Blonde Hair
+const w1 = makePerson(0x37474f, 0x1b1614, 1, false, true); w1.position.set(-88.5, 0, -23.2);
+const w2 = makePerson(0x5c6bc0, 0xe6c35c, 1, false, true); w2.position.set(-90.0, 0, -23.2);
+addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Young Ladies Standing Outside Mego', [
+  '"Directly across from Maxima X, this corner outside Mego is where we always bump into neighbors after picking up groceries."',
+  '"Right next to us is the Omniva parcel locker and the sheltered Zviņu iela bus stop—everything in the neighborhood passes through here."'
+], './photos/mego.jpg', 'Mego & Omniva on Parādes iela');
 
 const grandma = makePerson(0x6a3d7a, 0xcfd8dc, 1, true); grandma.position.set(-136.7, 0.1, -45); grandma.rotation.y = Math.PI / 2;
 addTarget('frag-park', grandma, -135.5, -45, 5.2, 'RESIDENT DIALOGUE · WEST PARK', 'Velta, Grandmother on the Park Bench', [
@@ -736,9 +753,12 @@ const kidsTarget = {
 addTarget(kidsTarget.id, kids, -6, -24, 5.0, kidsTarget.cat, kidsTarget.title, kidsTarget.pages, kidsTarget.photo, kidsTarget.cap);
 kidsTarget.ring = interactables[interactables.length - 1].ring;
 
-addTarget('frag-woodhouse', colorfulAptMesh, 114, -10, 6.5, 'URBAN MORPHOLOGY · ZVIŅU TO BIRUTAS ALEJA', 'Courtyard Apartments & Villa District', [
-  'East of Zviņu iela, square (口) and U-shaped (ㄇ) apartment blocks with colorful balcony panels enclose quiet green courtyards.',
-  'Directly across Parādes iela lies a full neighborhood of varied detached villas with white and wooden fences, bordered by dense trees along Slimnīcas iela.'
+addTarget('frag-woodhouse', colorfulAptMesh, 114, -10, 6.5, 'ARCHITECTURE · RESIDENTIAL AREA & SHIELD BALCONIES', 'Residential Architecture & Shield Balconies', [
+  'East of Zviņu iela, square (口) and U-shaped (ㄇ) apartment blocks with colorful balcony panels enclose quiet green courtyards, facing a villa district across Parādes iela.',
+  'Residential architecture in Daugavgrīva:\nDaugavgrīva has a residential area mainly characterised by apartment buildings constructed during the Soviet period. Much of this housing development took place from the 1960s onwards, when large residential buildings were constructed to provide accommodation for a growing urban population.\nThese buildings replaced some of the older wooden houses that previously characterised the neighbourhood, following standardised architectural designs to build apartments more quickly and in larger numbers.',
+  'Materials & functional design:\nDifferent types of residential buildings can be found in Daugavgrīva, including brick buildings and prefabricated concrete-panel buildings. Reinforced concrete and prefabricated panels made it possible to construct large apartment blocks using standardised building elements.\nThe architecture of these buildings is generally functional and relatively simple, with repeated windows, balconies and similar apartment layouts.',
+  'The balconies and their protective structures:\nDuring our visit, we noticed protective structures or shields outside some apartment balconies. These structures are an interesting architectural detail because they change the appearance and functionality of the balconies.\nHowever, their exact purpose is not confirmed, so we consider several possible functions rather than established facts:',
+  'Possible explanations for the balcony shields:\n• Wind protection: Located close to the sea and the Daugava River, strong coastal winds could make exposed balconies less comfortable.\n• Privacy: They could prevent neighbours or people outside from looking directly into the balconies.\n• Weather protection: Offer shelter against rain, snow or other weather conditions.\n• Balcony enclosure: Modifications that allow residents to use the space more comfortably throughout the year.\n• Personal modifications: Added by residents over time rather than part of the original building design.'
 ]);
 
 // 10. INPUT (DESKTOP + FULL MOBILE TOUCH & MULTI-PAGE / TOPIC DIALOGUE), MODALS & ANIMATION LOOP
