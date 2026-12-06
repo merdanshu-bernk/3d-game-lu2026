@@ -25,9 +25,9 @@ sCtx.fillStyle = 'rgba(235, 240, 244, 0.35)';
 });
 
 scene.background = new THREE.CanvasTexture(skyCanvas);
-scene.fog = new THREE.FogExp2(0xc4c9c7, 0.0052);
+scene.fog = new THREE.FogExp2(0xc4c9c7, 0.0048);
 
-const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.5, 420);
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.5, 440);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(1);
@@ -178,7 +178,7 @@ function addSign(x, y, z, w, h, tex, rotY = 0) {
 // 4. STREET GRID
 const matAsphalt = new THREE.MeshLambertMaterial({ color: 0x373c40 });
 const matRoof = new THREE.MeshLambertMaterial({ color: 0x32383c });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(390, 210), new THREE.MeshLambertMaterial({ color: 0x545f56 }));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 220), new THREE.MeshLambertMaterial({ color: 0x545f56 }));
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
@@ -194,14 +194,14 @@ function addRoad(x, z, w, d, name, vert = false) {
   scene.add(plane);
 }
 
-addRoad(40, -72, 340, 6.5, 'Slimnīcas / Lēpju iela');
-addRoad(40, -18, 340, 9.0, 'Parādes iela');
-addRoad(40, 46, 340, 6.5, 'Birzes iela');
-addRoad(-116, -12, 8.0, 145, 'Plēksnes iela', true);
-addRoad(48, -12, 6.5, 145, 'Zviņu iela', true);
+addRoad(25, -74, 370, 6.5, 'Slimnīcas / Lēpju iela');
+addRoad(25, -18, 370, 9.0, 'Parādes iela');
+addRoad(25, 46, 370, 6.5, 'Birzes iela');
+addRoad(-116, -12, 8.0, 150, 'Plēksnes iela', true);
+addRoad(48, -12, 6.5, 150, 'Zviņu iela', true);
 addRoad(178, -12, 7.5, 155, 'Birutas Baumanes aleja', true);
 
-// 5. BUS STOPS (REMOVED PLĒKSNES IELA POLES; ZVIŅU IELA POLE OUTSIDE KINDERGARTEN + NORTH SHELTER)
+// 5. BUS STOPS
 function createBusStopPole(x, z, stopName, rotY = 0) {
   const g = new THREE.Group();
   g.position.set(x, 0, z); g.rotation.y = rotY;
@@ -230,10 +230,8 @@ function createBusStopPole(x, z, stopName, rotY = 0) {
   scene.add(g);
 }
 
-// Zviņu iela South Pole (outside kindergarten fence at X = 28.5, before white apartment & Zviņu iela road)
 createBusStopPole(28.5, -12.6, 'Zviņu\niela', 0);
 
-// Zviņu iela North Shelter (with rain shelter roof positioned BETWEEN Mego and Stadium at X = -81)
 function createBusShelter(x, z, stopName) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -252,7 +250,7 @@ function createBusShelter(x, z, stopName) {
 }
 createBusShelter(-81, -24.5, 'Zviņu\niela');
 
-// 6. SOUTH SIDE SEQUENCE (WALKING WEST TOWARD BUS ORIGIN)
+// 6. SOUTH SIDE SEQUENCE
 // 1. Abandoned Kindergarten: Front Sandy Yard with Slide, Seesaw & Pull-up Bars + Low Gray Fence + White Schoolhouse in Back
 addBox(18, 0.05, -8.5, 16, 0.1, 8.5, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
 
@@ -282,7 +280,6 @@ const railR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 3.3), yellowRailMa
 chuteGroup.add(chuteBed, railL, railR);
 scene.add(chuteGroup);
 
-// Seesaw (翹翹板)
 addBox(18.5, 0.38, -8.5, 0.14, 0.76, 0.55, rustMetal, false);
 const seesawGroup = new THREE.Group();
 seesawGroup.position.set(18.5, 0.78, -8.5);
@@ -293,14 +290,12 @@ const handleR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.34), redRoofM
 seesawGroup.add(plank, handleL, handleR);
 scene.add(seesawGroup);
 
-// Pull-up Bars
 addBox(22.2, 1.1, -8.5, 0.1, 2.2, 0.1, rustMetal, false);
 addBox(24.0, 1.1, -8.5, 0.1, 2.2, 0.1, rustMetal, false);
 addBox(23.1, 2.15, -8.5, 1.9, 0.08, 0.08, rustMetal, false);
 addBox(25.4, 0.85, -8.5, 0.1, 1.7, 0.1, rustMetal, false);
 addBox(24.7, 1.65, -8.5, 1.5, 0.08, 0.08, rustMetal, false);
 
-// Low Gray Fence surrounding Abandoned Kindergarten compound (X = 9.5 to 26.5)
 const lowFenceMat = new THREE.MeshLambertMaterial({ color: 0x858d91 });
 addBox(13.2, 0.65, -12.8, 7.4, 1.3, 0.14, lowFenceMat);
 addBox(22.8, 0.65, -12.8, 7.4, 1.3, 0.14, lowFenceMat);
@@ -308,31 +303,50 @@ addBox(9.5, 0.65, -2.6, 0.14, 1.3, 20.4, lowFenceMat);
 addBox(26.5, 0.65, -2.6, 0.14, 1.3, 20.4, lowFenceMat);
 addBox(18, 0.65, 7.5, 17.0, 1.3, 0.14, lowFenceMat);
 
-// White Old Kindergarten Building set back behind the sandy yard
 const abandonedMesh = addBox(18, 2.8, 1.5, 15, 5.6, 10, getFacadeMat(0xe5e8ea, 5, 2));
 addBox(18, 5.7, 1.5, 15.6, 0.25, 10.6, matRoof, false);
 
 // White Apartment between Zviņu iela bus stop (X=28.5) and Zviņu iela road (X=48)
 addBox(37.5, 6.5, -5, 12, 13, 9, getFacadeMat(0xe6eaed, 4, 5));
 
-// 2. Grove of Trees (X = 1 to 8) -> 3. White Apt (X = -7) -> 4. Red Apt (X = -21)
+// Grove of Trees (X = 1 to 8) -> White Apt (X = -7) -> Red Apt (X = -21)
 addBox(-7, 6.5, -5, 12, 13, 9, getFacadeMat(0xe2e6e8, 4, 5));
 addBox(-21, 6.5, -5, 12, 13, 9, getFacadeMat(0xb55d3d, 4, 5));
 
-// 5. Recessed Medical Center & Aptieka (X = -38, set back at Z = 6)
+// Recessed Medical Center & Aptieka (X = -38, set back at Z = 6)
 addBox(-38, 0.045, -6, 16, 0.09, 12, matAsphalt, false);
 const clinicMesh = addBox(-38, 5.75, 6, 16, 11.5, 10, getFacadeMat(0xbcc2c4, 5, 4));
 addSign(-38, 12.2, 0.8, 15, 2.0, makeTextTex('MEDICĪNAS CENTRS  APTIEKA', '#dce4e8', '#8c3b3b', 768, 96, 36), Math.PI);
 
-// 6. Long Horizontal White Residential Building (X = -58)
+// Long Horizontal White Residential Building (X = -58)
 addBox(-58, 4.2, -5, 20, 8.4, 9, getFacadeMat(0xe6eaed, 7, 3));
 
-// 7. Parking Lot "P" (X = -76)
+// Parking Lot "P" (X = -76) with 3 Parked Cars
 addBox(-76, 0.05, -5, 12, 0.1, 13, matAsphalt, false);
 addBox(-80, 1.5, -10.5, 0.08, 3.0, 0.08, new THREE.MeshLambertMaterial({ color: 0xeceff1 }), false);
 addSign(-80, 2.8, -10.5, 0.85, 0.85, makeTextTex('P', '#1565c0', '#ffffff', 128, 128, 76), Math.PI);
 
-// 8. Maxima X with Detailed Glass Doors, Display Windows & Canopy (X = -96)
+function createParkedCar(cx, cz, bodyHex) {
+  const car = new THREE.Group();
+  car.position.set(cx, 0, cz);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.68, 3.8), new THREE.MeshLambertMaterial({ color: bodyHex }));
+  body.position.y = 0.56;
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.55, 2.0), new THREE.MeshLambertMaterial({ color: 0x263238 }));
+  cabin.position.set(0, 1.12, -0.15);
+  const wGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.24, 10); wGeo.rotateZ(Math.PI / 2);
+  const wMat = new THREE.MeshLambertMaterial({ color: 0x15181a });
+  [[-0.92, 1.15], [0.92, 1.15], [-0.92, -1.15], [0.92, -1.15]].forEach(([wx, wz]) => {
+    const w = new THREE.Mesh(wGeo, wMat); w.position.set(wx, 0.32, wz); car.add(w);
+  });
+  car.add(body, cabin);
+  scene.add(car);
+  colliders.push({ minX: cx - 1.1, maxX: cx + 1.1, minZ: cz - 2.1, maxZ: cz + 2.1 });
+}
+createParkedCar(-78.5, -4.5, 0x90a4ae); // Silver sedan
+createParkedCar(-75.2, -5.0, 0x1e3a5f); // Dark blue hatchback
+createParkedCar(-71.8, -4.2, 0x7a2e2e); // Burgundy sedan
+
+// Maxima X with Detailed Glass Doors, Display Windows & Canopy (X = -96)
 const maximaSideMat = new THREE.MeshLambertMaterial({ color: 0x42494f });
 const maximaFrontMat = makeShopFrontMat('#42494f', '#1e3a6e');
 const maximaMesh = addBox(-96, 3.1, -6, 18, 6.2, 11, [maximaSideMat, maximaSideMat, maximaSideMat, maximaSideMat, maximaSideMat, maximaFrontMat]);
@@ -345,80 +359,72 @@ addBox(-96, 2.85, -12.1, 4.4, 0.16, 1.1, new THREE.MeshLambertMaterial({ color: 
 
 // 7. EAST OF ZVIŅU IELA (X = 52 TO 175):
 // SOUTH SIDE: 口-SHAPED APARTMENT COMPLEX -> ㄇ-SHAPED APARTMENT COMPLEX -> LARGE GREEN LAWN -> BIRUTAS BAUMANES ALEJA
-// A. 口-shaped (Courtyard Square) Apartment Complex (X = 56 to 88, Z = -6 to 26)
 const aptColorMat = getFacadeMat(0xc5cacd, 6, 5, true);
 const aptWhiteMat = getFacadeMat(0xe2e6e8, 6, 5);
-addBox(72, 6.5, -6, 30, 13, 7, aptColorMat);  // North wing facing road
-addBox(72, 6.5, 24, 30, 13, 7, aptColorMat);  // South wing
-addBox(60.5, 6.5, 9, 7, 13, 23, aptWhiteMat); // West wing
-addBox(83.5, 6.5, 9, 7, 13, 23, aptWhiteMat); // East wing
-// Green courtyard inside 口-shaped complex
+addBox(72, 6.5, -6, 30, 13, 7, aptColorMat);
+addBox(72, 6.5, 24, 30, 13, 7, aptColorMat);
+addBox(60.5, 6.5, 9, 7, 13, 23, aptWhiteMat);
+addBox(83.5, 6.5, 9, 7, 13, 23, aptWhiteMat);
 addBox(72, 0.05, 9, 16, 0.1, 22, new THREE.MeshLambertMaterial({ color: 0x4b694a }), false);
 
-// B. ㄇ-shaped (U-shaped opening North toward Parādes iela) Apartment Complex (X = 98 to 130, Z = -6 to 24)
-const colorfulAptMesh = addBox(114, 6.5, 22, 30, 13, 7, aptColorMat); // Back South horizontal bar
-addBox(102.5, 6.5, 6.5, 7, 13, 24, aptWhiteMat); // West vertical arm
-addBox(125.5, 6.5, 6.5, 7, 13, 24, aptWhiteMat); // East vertical arm
-// Green courtyard inside ㄇ-shaped complex
+const colorfulAptMesh = addBox(114, 6.5, 22, 30, 13, 7, aptColorMat);
+addBox(102.5, 6.5, 6.5, 7, 13, 24, aptWhiteMat);
+addBox(125.5, 6.5, 6.5, 7, 13, 24, aptWhiteMat);
 addBox(114, 0.05, 6.5, 16, 0.1, 23, new THREE.MeshLambertMaterial({ color: 0x4b694a }), false);
 
-// C. Large Open Green Lawn (X = 134 to 172) before Birutas Baumanes aleja (X = 178)
 addBox(153, 0.06, 8, 38, 0.12, 42, new THREE.MeshLambertMaterial({ color: 0x52754f }), false);
 
-// NORTH SIDE OPPOSITE APARTMENT COMPLEXES (X = 56 to 170):
-// DETACHED HOUSES OF VARIED SHAPES WITH WHITE OR WOODEN FENCES
+// NORTH SIDE OPPOSITE APARTMENT COMPLEXES (X = 55 to 170):
+// FULL VILLA DISTRICT (TWO ROWS OF VARIED DETACHED HOUSES WITH WHITE OR WOODEN FENCES)
 function createDetachedHouse(x, z, style, fenceType = 'white') {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-
   const fMat = fenceType === 'white'
     ? new THREE.MeshLambertMaterial({ color: 0xf0f4f7 })
     : new THREE.MeshLambertMaterial({ color: 0x8c5a32 });
 
-  // Perimeter White or Wooden Fence (13m x 14m lot)
-  const fw = 13.0, fd = 14.0, fh = 1.05;
-  addBox(x - 3.6, fh / 2, z + fd / 2, 5.8, fh, 0.12, fMat); // Front left fence
-  addBox(x + 3.6, fh / 2, z + fd / 2, 5.8, fh, 0.12, fMat); // Front right fence (driveway gap)
-  addBox(x, fh / 2, z - fd / 2, fw, fh, 0.12, fMat);       // Back fence
-  addBox(x - fw / 2, fh / 2, z, 0.12, fh, fd, fMat);       // Left fence
-  addBox(x + fw / 2, fh / 2, z, 0.12, fh, fd, fMat);       // Right fence
+  const fw = 13.0, fd = 13.5, fh = 1.05;
+  addBox(x - 3.6, fh / 2, z + fd / 2, 5.8, fh, 0.12, fMat);
+  addBox(x + 3.6, fh / 2, z + fd / 2, 5.8, fh, 0.12, fMat);
+  addBox(x, fh / 2, z - fd / 2, fw, fh, 0.12, fMat);
+  addBox(x - fw / 2, fh / 2, z, 0.12, fh, fd, fMat);
+  addBox(x + fw / 2, fh / 2, z, 0.12, fh, fd, fMat);
 
   if (style === 1) {
-    // Classic Gabled Wooden Cottage
-    addBox(x, 2.2, z, 6.5, 4.4, 7.5, getFacadeMat(0xc9965b, 2, 2));
+    addBox(x, 2.2, z, 6.5, 4.4, 7.2, getFacadeMat(0xc9965b, 2, 2));
     const roof = new THREE.Mesh(new THREE.ConeGeometry(5.5, 2.5, 4), new THREE.MeshLambertMaterial({ color: 0x8c3b2b }));
     roof.position.set(x, 5.65, z); roof.rotation.y = Math.PI / 4;
     scene.add(roof);
   } else if (style === 2) {
-    // L-Shaped White Stucco Villa with Dark Gray Hip Roof
-    addBox(x - 1.2, 2.4, z - 0.8, 7.2, 4.8, 5.2, getFacadeMat(0xeceff1, 3, 2));
-    addBox(x + 1.8, 2.0, z + 2.2, 4.2, 4.0, 4.8, getFacadeMat(0xeceff1, 2, 2));
-    addBox(x - 1.2, 4.95, z - 0.8, 7.6, 0.3, 5.6, matRoof, false);
-    addBox(x + 1.8, 4.15, z + 2.2, 4.6, 0.3, 5.2, matRoof, false);
+    addBox(x - 1.2, 2.4, z - 0.8, 7.2, 4.8, 5.0, getFacadeMat(0xeceff1, 3, 2));
+    addBox(x + 1.8, 2.0, z + 2.0, 4.2, 4.0, 4.6, getFacadeMat(0xeceff1, 2, 2));
+    addBox(x - 1.2, 4.95, z - 0.8, 7.6, 0.3, 5.4, matRoof, false);
+    addBox(x + 1.8, 4.15, z + 2.0, 4.6, 0.3, 5.0, matRoof, false);
   } else if (style === 3) {
-    // Tall Two-Story Yellow/Cream House with Steep Pitched Roof
-    addBox(x, 2.8, z, 6.0, 5.6, 6.5, getFacadeMat(0xe3cf88, 2, 2));
+    addBox(x, 2.8, z, 6.0, 5.6, 6.4, getFacadeMat(0xe3cf88, 2, 2));
     const roof = new THREE.Mesh(new THREE.ConeGeometry(5.0, 2.8, 4), new THREE.MeshLambertMaterial({ color: 0x3b4d3f }));
     roof.position.set(x, 7.0, z); roof.rotation.y = Math.PI / 4;
     scene.add(roof);
   } else {
-    // Wide Single-Story Brick & Timber Ranch House
-    addBox(x, 1.9, z, 8.2, 3.8, 6.0, getFacadeMat(0xa8553a, 3, 1));
+    addBox(x, 1.9, z, 8.2, 3.8, 5.8, getFacadeMat(0xa8553a, 3, 1));
     const roof = new THREE.Mesh(new THREE.ConeGeometry(5.8, 2.0, 4), new THREE.MeshLambertMaterial({ color: 0x454d52 }));
     roof.position.set(x, 4.8, z); roof.rotation.y = Math.PI / 4;
     scene.add(roof);
   }
 }
 
-createDetachedHouse(60, -32, 1, 'white');
-createDetachedHouse(77, -32, 2, 'wood');
-createDetachedHouse(94, -32, 3, 'white');
-createDetachedHouse(111, -32, 4, 'wood');
-createDetachedHouse(128, -32, 2, 'white');
-createDetachedHouse(145, -32, 1, 'wood');
-createDetachedHouse(162, -32, 3, 'white');
+// Front Row of Villas (Z = -31)
+[
+  [58, -31, 1, 'white'], [74, -31, 2, 'wood'], [90, -31, 3, 'white'], [106, -31, 4, 'wood'],
+  [122, -31, 2, 'white'], [138, -31, 1, 'wood'], [154, -31, 3, 'white'], [168, -31, 4, 'wood']
+].forEach(([vx, vz, st, fn]) => createDetachedHouse(vx, vz, st, fn));
 
-// 8. NORTH SIDE SEQUENCE WEST OF ZVIŅU IELA (MEGO -> ZVIŅU SHELTER -> STADIUM -> SCHOOL -> APTS)
+// Second Row of Villas Filling the Inner Block toward Slimnīcas iela (Z = -48)
+[
+  [60, -48, 3, 'wood'], [76, -48, 4, 'white'], [92, -48, 1, 'wood'], [108, -48, 2, 'white'],
+  [124, -48, 3, 'wood'], [140, -48, 4, 'white'], [156, -48, 2, 'wood']
+].forEach(([vx, vz, st, fn]) => createDetachedHouse(vx, vz, st, fn));
+
+// 8. NORTH SIDE WEST OF ZVIŅU IELA (MEGO + NOTICE BOARD -> SANDY WOODLAND BEHIND MEGO -> LEFT PARK & BROWN APTS -> STADIUM -> SCHOOL)
+// 1. Mego & Omniva (X = -96)
 const megoSideMat = new THREE.MeshLambertMaterial({ color: 0xb0533c });
 const megoFrontMat = makeShopFrontMat('#b0533c', '#1b4f9c');
 const megoMesh = addBox(-96, 3.8, -30, 18, 7.6, 12, [megoSideMat, megoSideMat, megoSideMat, megoSideMat, megoFrontMat, megoSideMat]);
@@ -428,17 +434,54 @@ addBox(-96, 1.4, -23.86, 0.12, 2.7, 0.18, frameMat, false);
 addBox(-96, 2.85, -23.4, 4.4, 0.16, 1.1, new THREE.MeshLambertMaterial({ color: 0x1b4f9c }), false);
 addBox(-86.2, 1.05, -26.2, 1.1, 2.1, 2.8, new THREE.MeshLambertMaterial({ color: 0xd49b27 }));
 
-// Parallel Playground near Slimnīcas iela (behind Mego at Z = -52)
-addBox(-96, 0.05, -52, 22, 0.1, 18, new THREE.MeshLambertMaterial({ color: 0x495b4c }), false);
-addBox(-96, 0.07, -52, 15, 0.14, 12, new THREE.MeshLambertMaterial({ color: 0x8f8370 }), false);
-const barMat = new THREE.MeshLambertMaterial({ color: 0xcfd8dc });
-addBox(-91, 1.3, -50, 0.12, 2.6, 0.12, barMat, false);
-addBox(-93.5, 1.3, -50, 0.12, 2.6, 0.12, barMat, false);
-addBox(-92.25, 2.55, -50, 2.6, 0.1, 0.1, barMat, false);
-addBox(-101, 0.5, -52, 0.7, 0.18, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
-addBox(-101.3, 0.85, -52, 0.12, 0.65, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
+// Community Notice Board (布告欄) right next to Mego (X = -83.8, Z = -23.5)
+const boardGroup = new THREE.Group();
+boardGroup.position.set(-83.8, 0, -23.5);
+const woodPostMat = new THREE.MeshLambertMaterial({ color: 0x5d4037 });
+addBox(-84.65, 1.15, -23.5, 0.1, 2.3, 0.1, woodPostMat, false);
+addBox(-82.95, 1.15, -23.5, 0.1, 2.3, 0.1, woodPostMat, false);
+addBox(-83.8, 2.28, -23.5, 1.95, 0.14, 0.35, matRoof, false);
 
-// Stadium & Running Track with Green Ball-Stop Netting (X = -54)
+const bCanvas = document.createElement('canvas'); bCanvas.width = 256; bCanvas.height = 192;
+const bCtx = bCanvas.getContext('2d');
+bCtx.fillStyle = '#a67b5b'; bCtx.fillRect(0, 0, 256, 192);
+bCtx.strokeStyle = '#4e342e'; bCtx.lineWidth = 10; bCtx.strokeRect(0, 0, 256, 192);
+// Colorful posters & flyers pinned on board
+[
+  [20, 20, 62, 74, '#f5f5f5'], [94, 22, 68, 66, '#fff3cd'], [174, 20, 60, 78, '#e3f2fd'],
+  [24, 108, 76, 62, '#ffebee'], [114, 102, 54, 68, '#e8f5e9'], [180, 110, 54, 58, '#ffffff']
+].forEach(([px, py, pw, ph, col]) => {
+  bCtx.fillStyle = col; bCtx.fillRect(px, py, pw, ph);
+  bCtx.fillStyle = '#546e7a'; bCtx.fillRect(px + 8, py + 10, pw - 16, 8);
+  bCtx.fillStyle = '#90a4ae'; bCtx.fillRect(px + 8, py + 24, pw - 22, 6);
+  bCtx.fillRect(px + 8, py + 36, pw - 18, 6);
+});
+const boardMat = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(bCanvas) });
+const noticeBoardMesh = addBox(-83.8, 1.5, -23.5, 1.65, 1.2, 0.12, boardMat);
+
+// Sandy Ground & Trees Directly Behind Mego (X = -96, Z = -48)
+addBox(-96, 0.05, -48, 22, 0.1, 20, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
+
+// Full Green Park & Playground Moved to the Left/West (X = -134, Z = -46)
+addBox(-134, 0.05, -46, 30, 0.1, 24, new THREE.MeshLambertMaterial({ color: 0x456347 }), false);
+addBox(-132, 0.07, -45, 14, 0.14, 11, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
+const barMat = new THREE.MeshLambertMaterial({ color: 0xcfd8dc });
+addBox(-128, 1.3, -43, 0.12, 2.6, 0.12, barMat, false);
+addBox(-130.5, 1.3, -43, 0.12, 2.6, 0.12, barMat, false);
+addBox(-129.25, 2.55, -43, 2.6, 0.1, 0.1, barMat, false);
+// Park Benches
+addBox(-137, 0.5, -45, 0.7, 0.18, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
+addBox(-137.3, 0.85, -45, 0.12, 0.65, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
+addBox(-137, 0.5, -50, 0.7, 0.18, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
+addBox(-137.3, 0.85, -50, 0.12, 0.65, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
+
+// Row of Brown Apartment Buildings along Slimnīcas iela (Z = -65, X = -146 to -86)
+const brownAptMat = getFacadeMat(0x6b4735, 5, 5);
+addBox(-138, 6.5, -65, 18, 13, 9, brownAptMat);
+addBox(-116, 6.5, -65, 18, 13, 9, brownAptMat);
+addBox(-94, 6.5, -65, 18, 13, 9, brownAptMat);
+
+// 2. Stadium & Running Track with Green Ball-Stop Netting (X = -54)
 addBox(-54, 0.06, -34, 34, 0.12, 20, new THREE.MeshLambertMaterial({ color: 0x6e4d47 }), false);
 addBox(-54, 0.08, -34, 25, 0.15, 13, new THREE.MeshLambertMaterial({ color: 0x4a6348 }), false);
 addSign(-71.2, 1.5, -29, 4.2, 2.1, makeTextTex('RĪGAS FUTBOLA SKOLAS\nSPORTA BĀZE "DAUGAVGRĪVA"', '#167596', '#fff', 512, 256, 30), -Math.PI / 2);
@@ -470,7 +513,7 @@ scene.add(netNorth, netWest, netEast, netSouthL, netSouthR);
   addBox(px, 2.1, pz, 0.14, 4.2, 0.14, netPostMat, false);
 });
 
-// Rīga Daugavgrīva School (X = -6)
+// 3. Rīga Daugavgrīva School (X = -6)
 addBox(-6, 4.75, -34, 22, 9.5, 14, getFacadeMat(0x8d9499, 7, 3));
 addSign(-6, 8.2, -26.8, 12, 1.6, makeTextTex('RĪGAS DAUGAVGRĪVAS PAMATSKOLA', '#1e3a6e', '#ffffff', 512, 96, 30));
 
@@ -506,14 +549,26 @@ function spawnTree(tx, tz, type = 'green') {
 }
 
 [
+  // South corridor trees
   [7, -3, 'yellow'], [5, -8, 'green'], [2, -2, 'dead'], [8, -10, 'yellow'], [1, -9, 'green'], [4, -11, 'dead'],
-  [11, -25, 'yellow'], [13, -33, 'green'], [30, -25, 'dead'], [44, -25, 'yellow'],
   [-14, -11, 'yellow'], [-29, -11, 'green'], [-48, -11, 'dead'], [-69, -11, 'yellow'], [-85, -11, 'green'],
-  [-30, -24.5, 'yellow'], [-75, -24.5, 'green'], [-84, -44, 'yellow'], [-107, -44, 'green'], [-109, -26, 'dead'],
+  // North corridor trees
+  [11, -25, 'yellow'], [13, -33, 'green'], [30, -25, 'dead'], [44, -25, 'yellow'],
+  [-30, -24.5, 'yellow'], [-75, -24.5, 'green'], [-109, -26, 'dead'],
+  // Sandy Woodland behind Mego (Z = -40 to -56)
+  [-89, -41, 'green'], [-94, -44, 'yellow'], [-101, -42, 'green'], [-88, -51, 'yellow'], [-97, -53, 'green'], [-104, -50, 'dead'],
+  // Dense Trees inside Left/West Park around Grandma & Playground (X = -122 to -146)
+  [-123, -37, 'green'], [-126, -54, 'yellow'], [-132, -55, 'green'], [-141, -38, 'yellow'],
+  [-144, -44, 'green'], [-143, -52, 'green'], [-135, -36, 'dead'], [-123, -48, 'yellow'],
+  // Dense Tree Belt along Slimnīcas iela bordering the Villa District (Z = -63 to -68)
+  [56, -64, 'green'], [64, -67, 'yellow'], [72, -63, 'green'], [80, -66, 'green'], [88, -64, 'yellow'],
+  [96, -67, 'green'], [104, -63, 'dead'], [112, -66, 'green'], [120, -64, 'yellow'], [128, -67, 'green'],
+  [136, -63, 'green'], [144, -66, 'yellow'], [152, -64, 'green'], [160, -67, 'green'], [168, -64, 'yellow'],
+  // East Lawn Trees
   [54, -11, 'yellow'], [92, -11, 'green'], [132, -11, 'dead'], [145, 2, 'yellow'], [162, 12, 'green'], [150, 22, 'yellow']
 ].forEach(([tx, tz, type]) => spawnTree(tx, tz, type));
 
-// 9. PROTAGONIST, REALISTIC BUS 3 & 8 STORY FRAGMENTS
+// 9. PROTAGONIST, AMBIENT PEDESTRIANS (NO DIALOGUE), REALISTIC BUS 3 & 9 STORY FRAGMENTS
 function makePerson(coatHex, hairHex, scale = 1, sit = false) {
   const g = new THREE.Group(); g.scale.set(scale, scale, scale);
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.95, 0.35), new THREE.MeshLambertMaterial({ color: coatHex }));
@@ -532,6 +587,24 @@ const player = makePerson(0xdce1e5, 0x141414);
 player.children[2].material.color.setHex(0x4a2e1b);
 player.position.set(28.5, 0, -13.5);
 player.rotation.y = -Math.PI / 2;
+
+// Ambient Passersby (Standing or Walking along Sidewalks, No Interaction Needed)
+const standingPedestrians = [
+  { x: -79.2, z: -24.2, rot: 0, coat: 0x455a64, hair: 0x3e2723 },       // Waiting at bus shelter
+  { x: -101.5, z: -12.2, rot: Math.PI, coat: 0x6d4c41, hair: 0xd4b468 }, // Outside Maxima X
+  { x: 35.0, z: -12.8, rot: -Math.PI / 2, coat: 0x37474f, hair: 0x1b1b1b } // Near Zviņu iela corner
+];
+standingPedestrians.forEach(p => {
+  const m = makePerson(p.coat, p.hair);
+  m.position.set(p.x, 0, p.z);
+  m.rotation.y = p.rot;
+});
+
+const walkers = [
+  { mesh: makePerson(0x546e7a, 0x211814), minX: -68, maxX: -12, z: -12.6, speed: 0.14, phase: 0.2 },
+  { mesh: makePerson(0x8d6e63, 0xc9a85c), minX: 55, maxX: 135, z: -12.6, speed: 0.11, phase: 1.5 },
+  { mesh: makePerson(0x4a6572, 0x3e2723), minX: -72, maxX: -28, z: -23.6, speed: 0.13, phase: 2.8 }
+];
 
 function makeBus() {
   const g = new THREE.Group();
@@ -558,38 +631,61 @@ function makeBus() {
 const busEastbound = makeBus();
 const busWestbound = makeBus(); busWestbound.rotation.y = Math.PI;
 
-function addTarget(id, mesh, x, z, r, cat, title, text, photo = null, cap = '') {
+// Multi-Paragraph Story & Dialogue System (`pages` array allows step-by-step reading)
+function addTarget(id, mesh, x, z, r, cat, title, pages, photo = null, cap = '') {
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.85, 16), new THREE.MeshBasicMaterial({ color: 0x80cbc4, side: THREE.DoubleSide, transparent: true, opacity: 0.8 }));
   ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.16, z);
   scene.add(ring);
-  interactables.push({ id, mesh, pos: new THREE.Vector3(x, 1, z), rSq: r * r, cat, title, text, photo, cap, ring });
+  interactables.push({ id, mesh, pos: new THREE.Vector3(x, 1, z), rSq: r * r, cat, title, pages, photo, cap, ring });
 }
 
-addTarget('frag-abandoned', abandonedMesh, 18, -11.5, 5.5, 'URBAN MEMORY · ZVIŅU IELA STOP', 'Abandoned Kindergarten & Sandy Playground',
-  'Right beside the Zviņu iela bus stop, a low gray fence surrounds a sandy yard with a slide, seesaw, and pull-up bars in front of the white former schoolhouse.');
+addTarget('frag-abandoned', abandonedMesh, 18, -11.5, 5.5, 'URBAN MEMORY · ZVIŅU IELA STOP', 'Abandoned Kindergarten & Sandy Yard', [
+  'Right beside the Zviņu iela bus stop, a low gray fence encloses a sandy playground with a slide, seesaw, and pull-up bars.',
+  'Set back behind the yard stands the white former kindergarten building—a quiet remnant of Soviet-era neighborhood infrastructure.'
+]);
 
-addTarget('frag-clinic', clinicMesh, -38, -1, 6.2, 'HEALTHCARE · RECESSED COURTYARD', 'Medicīnas Centrs & Aptieka',
-  'Walking back toward where the bus came from—past the trees, white apartment, and red apartment—this outpatient clinic sits recessed behind a quiet courtyard.', './photos/clinic.jpg', 'Medicīnas Centrs');
+addTarget('frag-clinic', clinicMesh, -38, -1, 6.2, 'HEALTHCARE · RECESSED COURTYARD', 'Medicīnas Centrs & Aptieka', [
+  'Walking back toward where Bus 3 came from—past the white and red apartment blocks—this outpatient clinic sits recessed behind a quiet courtyard.',
+  'Residents from surrounding blocks rely on its local pharmacy and daily family medicine services without traveling into central Riga.'
+], './photos/clinic.jpg', 'Medicīnas Centrs');
 
-addTarget('frag-maxima', maximaMesh, -96, -13.0, 5.5, 'COMMERCIAL ANCHOR · PLĒKSNES CORNER', 'Maxima X & Parking Lot "P"',
-  'Further west past the long horizontal white residential block and the P-signed parking lot, Maxima X faces Mego directly across Parādes iela.', './photos/maxima.jpg', 'Maxima X Facade');
+addTarget('frag-maxima', maximaMesh, -96, -13.0, 5.5, 'COMMERCIAL ANCHOR · PLĒKSNES CORNER', 'Maxima X & Parking Lot "P"', [
+  'Further west past the long white residential building and the P-signed parking lot where local cars park, Maxima X anchors the Plēksnes corner.',
+  'Facing Mego directly across Parādes iela, the two supermarkets form the everyday commercial heart of Daugavgrīva.'
+], './photos/maxima.jpg', 'Maxima X Facade');
 
 const w1 = makePerson(0x37474f, 0x211814); w1.position.set(-88.5, 0, -23.2);
 const w2 = makePerson(0x5c6bc0, 0xd4b468); w2.position.set(-90.0, 0, -23.2);
-addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Elīna & Katrīna, Neighbors Outside Mego',
-  '"Directly across from Maxima X, this corner outside Mego—right before the sheltered Zviņu iela bus stop—is our daily neighborhood meeting point."', './photos/mego.jpg', 'Mego & Omniva on Parādes iela');
+addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Elīna & Katrīna, Neighbors Outside Mego', [
+  '"Directly across from Maxima X, this corner outside Mego is where we always bump into neighbors after picking up groceries."',
+  '"Right next to us is the Omniva parcel locker and the sheltered Zviņu iela bus stop—everything in the neighborhood passes through here."'
+], './photos/mego.jpg', 'Mego & Omniva on Parādes iela');
 
-const grandma = makePerson(0x6a3d7a, 0xcfd8dc, 1, true); grandma.position.set(-100.7, 0.1, -52); grandma.rotation.y = Math.PI / 2;
-addTarget('frag-park', grandma, -99.5, -52, 4.8, 'RESIDENT DIALOGUE · SLIMNĪCAS IELA PLAYGROUND', 'Velta, Grandmother on the Playground Bench',
-  '"Parallel to Mego toward Slimnīcas iela, this quiet playground with pull-up bars and benches lets children play safely away from the main bus road."', './photos/park.jpg', 'Playground Behind Mego');
+addTarget('frag-board', noticeBoardMesh, -83.8, -22.5, 4.2, 'COMMUNITY ARCHIVE · NOTICE BOARD', 'Neighborhood Notice Board by Mego', [
+  'Pinned layers of local announcements, lost-cat flyers, and community notices cover this wooden board beside Mego.',
+  'Even in a digital age, residents pause here to check local repair services, apartment meetings, and neighborhood news.'
+], './photos/mego.jpg', 'Community Notice Board');
+
+const grandma = makePerson(0x6a3d7a, 0xcfd8dc, 1, true); grandma.position.set(-136.7, 0.1, -45); grandma.rotation.y = Math.PI / 2;
+addTarget('frag-park', grandma, -135.5, -45, 5.2, 'RESIDENT DIALOGUE · WEST PARK', 'Velta, Grandmother on the Park Bench', [
+  '"Tucked to the left of Mego under the trees, this green park and playground give children a safe place away from the main bus road."',
+  '"Behind the park toward Slimnīcas iela stand the brown apartment blocks where many of our longtime families live."'
+], './photos/park.jpg', 'Park & Playground West of Mego');
 
 const gmas = new THREE.Group();
 const g1 = makePerson(0x546e7a, 0xeceff1); g1.position.x = -0.5;
 const g2 = makePerson(0x795548, 0xb0bec5); g2.position.x = 0.5;
 gmas.add(g1, g2); scene.add(gmas);
-const stadTarget = { id: 'frag-stadium', mesh: gmas, pos: new THREE.Vector3(-54, 1, -25), rSq: 25, cat: 'RESIDENT DIALOGUE · STADIUM', title: 'Māra & Ludmila, Walking the Stadium Track',
-  text: '"Inside the green ball-stop netting right past the Zviņu iela bus shelter, the red running track doubles as our evening neighborhood promenade."', photo: './photos/stadium.jpg', cap: 'Daugavgrīva Stadium Track', ring: null };
-addTarget(stadTarget.id, gmas, -54, -25, 5.0, stadTarget.cat, stadTarget.title, stadTarget.text, stadTarget.photo, stadTarget.cap);
+const stadTarget = {
+  id: 'frag-stadium', mesh: gmas, pos: new THREE.Vector3(-54, 1, -25), rSq: 25,
+  cat: 'RESIDENT DIALOGUE · STADIUM', title: 'Māra & Ludmila, Walking the Stadium Track',
+  pages: [
+    '"Inside the high green ball-stop netting right past the Zviņu iela bus shelter, this running track doubles as our daily walking loop."',
+    '"In the mornings and evenings, you see both young football players and older neighbors sharing the same red track."'
+  ],
+  photo: './photos/stadium.jpg', cap: 'Daugavgrīva Stadium Track', ring: null
+};
+addTarget(stadTarget.id, gmas, -54, -25, 5.0, stadTarget.cat, stadTarget.title, stadTarget.pages, stadTarget.photo, stadTarget.cap);
 stadTarget.ring = interactables[interactables.length - 1].ring;
 
 const kids = new THREE.Group();
@@ -598,23 +694,36 @@ const k2 = makePerson(0xad536a, 0xc9a85c, 0.70); k2.position.x = 0.45;
 const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeTextTex('"I really want ice cream..."', 'rgba(245,248,250,0.92)', '#1c252c', 512, 96, 30), transparent: true }));
 bubble.scale.set(4.2, 0.8, 1); bubble.position.y = 2.1;
 kids.add(k1, k2, bubble); scene.add(kids);
-const kidsTarget = { id: 'frag-kids', mesh: kids, pos: new THREE.Vector3(-6, 1, -24), rSq: 25, cat: 'AFTER-SCHOOL · RĪGAS DAUGAVGRĪVAS SCHOOL', title: 'Artūrs & Sofija, Schoolchildren',
-  text: '"We just finished classes at Rīgas Daugavgrīvas pamatskola and were counting coins for ice cream at Mego or Maxima!"', photo: './photos/stadium_sign.jpg', cap: 'Rīgas Daugavgrīvas School', ring: null };
-addTarget(kidsTarget.id, kids, -6, -24, 5.0, kidsTarget.cat, kidsTarget.title, kidsTarget.text, kidsTarget.photo, kidsTarget.cap);
+const kidsTarget = {
+  id: 'frag-kids', mesh: kids, pos: new THREE.Vector3(-6, 1, -24), rSq: 25,
+  cat: 'AFTER-SCHOOL · RĪGAS DAUGAVGRĪVAS SCHOOL', title: 'Artūrs & Sofija, Schoolchildren',
+  pages: [
+    '"We just finished classes at Rīgas Daugavgrīvas pamatskola and were counting coins for ice cream!"',
+    '"Sometimes we go to Mego, sometimes Maxima across the street—depending on which one has our favorite cones."'
+  ],
+  photo: './photos/stadium_sign.jpg', cap: 'Rīgas Daugavgrīvas School', ring: null
+};
+addTarget(kidsTarget.id, kids, -6, -24, 5.0, kidsTarget.cat, kidsTarget.title, kidsTarget.pages, kidsTarget.photo, kidsTarget.cap);
 kidsTarget.ring = interactables[interactables.length - 1].ring;
 
-addTarget('frag-woodhouse', colorfulAptMesh, 114, -10, 6.5, 'SOVIET COURTYARD HOUSING · ZVIŅU TO BIRUTAS ALEJA', 'Courtyard Blocks & Detached Villas',
-  'Past Zviņu iela, square (口) and U-shaped (ㄇ) apartment complexes with colorful balcony panels face a row of fenced detached houses before opening onto a broad green lawn toward Birutas Baumanes aleja.');
+addTarget('frag-woodhouse', colorfulAptMesh, 114, -10, 6.5, 'URBAN MORPHOLOGY · ZVIŅU TO BIRUTAS ALEJA', 'Courtyard Apartments & Villa District', [
+  'East of Zviņu iela, square (口) and U-shaped (ㄇ) apartment blocks with colorful balcony panels enclose quiet green courtyards.',
+  'Directly across Parādes iela lies a full neighborhood of varied detached villas with white and wooden fences, bordered by dense trees along Slimnīcas iela.'
+]);
 
-// 10. INPUT (DESKTOP + FULL MOBILE TOUCH & DIRECT TAP), MODALS & ANIMATION LOOP
+// 10. INPUT (DESKTOP + FULL MOBILE TOUCH & MULTI-PAGE DIALOGUE), MODALS & ANIMATION LOOP
 const keys = {};
-let isModalOpen = false, nearest = null, currentPhoto = null, camYaw = 1.35, camPitch = 0.36, dragging = false, px = 0, py = 0, vy = 0, grounded = true;
+let isModalOpen = false, nearest = null, activeItem = null, currentPage = 0, currentPhoto = null;
+let camYaw = 1.35, camPitch = 0.36, dragging = false, px = 0, py = 0, vy = 0, grounded = true;
 let joyX = 0, joyY = 0, lookTouchId = null, joyTouchId = null, tapStartX = 0, tapStartY = 0, tapStartTime = 0;
 const collected = new Set();
 
 window.addEventListener('keydown', e => {
   keys[e.code] = true;
-  if (e.code === 'KeyE') { if (isModalOpen) closeModal(); else if (nearest) openModal(nearest); }
+  if (e.code === 'KeyE') {
+    if (isModalOpen) advanceOrCloseModal();
+    else if (nearest) openModal(nearest);
+  }
   if (e.code === 'Escape' && isModalOpen) closeModal();
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -627,7 +736,6 @@ window.addEventListener('mousemove', e => {
 });
 window.addEventListener('mouseup', () => { dragging = false; });
 
-// Mobile Touch UI (Always create on touch-capable or narrow screens, z-index 9999 so nothing blocks it)
 const isMobileOrTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 900;
 if (isMobileOrTouch) {
   const mobileUI = document.createElement('div');
@@ -637,7 +745,7 @@ if (isMobileOrTouch) {
       <div id="joy-knob" style="position:absolute;left:34px;top:34px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.85);pointer-events:none;"></div>
     </div>
     <button type="button" id="mob-interact" style="display:none;position:fixed;right:20px;bottom:104px;max-width:210px;padding:12px 16px;border-radius:24px;border:none;background:#26a69a;color:#fff;font-weight:bold;font-size:14px;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,0.4);z-index:9999;touch-action:manipulation;cursor:pointer;">Read Story</button>
-    <button type="button" id="mob-jump" style="position:fixed;right:20px;bottom:26px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(255,255,255,0.25);color:#fff;font-weight:bold;font-size:14px;touch-action:manipulation;z-index:9999;user-select:none;">Bounce</button>
+    <button type="button" id="mob-jump" style="position:fixed;right:20px;bottom:26px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(255,255,255,0.25);color:#fff;font-weight:bold;font-size:14px;touch-action:manipulation;z-index:9999;user-select:none;">Jump</button>
   `;
   document.body.appendChild(mobileUI);
 
@@ -645,27 +753,21 @@ if (isMobileOrTouch) {
   const joyKnob = document.getElementById('joy-knob');
 
   joyBase.addEventListener('touchstart', e => {
-    e.preventDefault();
-    e.stopPropagation();
-    const t = e.changedTouches[0];
-    joyTouchId = t.identifier;
+    e.preventDefault(); e.stopPropagation();
+    joyTouchId = e.changedTouches[0].identifier;
   }, { passive: false });
 
   joyBase.addEventListener('touchmove', e => {
-    e.preventDefault();
-    e.stopPropagation();
+    e.preventDefault(); e.stopPropagation();
     for (const t of e.changedTouches) {
       if (t.identifier === joyTouchId) {
         const rect = joyBase.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const maxR = 38;
+        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, maxR = 38;
         let dx = t.clientX - cx, dy = t.clientY - cy;
         const dist = Math.hypot(dx, dy);
         if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
         joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-        joyX = dx / maxR;
-        joyY = dy / maxR;
+        joyX = dx / maxR; joyY = dy / maxR;
       }
     }
   }, { passive: false });
@@ -681,32 +783,27 @@ if (isMobileOrTouch) {
   joyBase.addEventListener('touchend', resetJoy);
   joyBase.addEventListener('touchcancel', resetJoy);
 
-  const jumpBtn = document.getElementById('mob-jump');
-  jumpBtn.addEventListener('touchstart', e => {
-    e.preventDefault();
-    e.stopPropagation();
+  document.getElementById('mob-jump').addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation();
     if (grounded && !isModalOpen) { vy = 7.8; grounded = false; }
   }, { passive: false });
 
   const mobInteractBtn = document.getElementById('mob-interact');
   const triggerMobInteract = e => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (isModalOpen) closeModal();
+    e.preventDefault(); e.stopPropagation();
+    if (isModalOpen) advanceOrCloseModal();
     else if (nearest) openModal(nearest);
   };
   mobInteractBtn.addEventListener('touchstart', triggerMobInteract, { passive: false });
   mobInteractBtn.addEventListener('click', triggerMobInteract);
 
-  // Canvas Touch: Drag to rotate camera, Quick Tap to open nearest story
   renderer.domElement.style.touchAction = 'none';
   renderer.domElement.addEventListener('touchstart', e => {
     if (isModalOpen) return;
     for (const t of e.changedTouches) {
       if (t.identifier !== joyTouchId && lookTouchId === null) {
         lookTouchId = t.identifier;
-        px = tapStartX = t.clientX;
-        py = tapStartY = t.clientY;
+        px = tapStartX = t.clientX; py = tapStartY = t.clientY;
         tapStartTime = performance.now();
       }
     }
@@ -728,9 +825,7 @@ if (isMobileOrTouch) {
       if (t.identifier === lookTouchId) {
         const moved = Math.hypot(t.clientX - tapStartX, t.clientY - tapStartY);
         const elapsed = performance.now() - tapStartTime;
-        if (moved < 12 && elapsed < 300 && nearest && !isModalOpen) {
-          openModal(nearest);
-        }
+        if (moved < 12 && elapsed < 300 && nearest && !isModalOpen) openModal(nearest);
         lookTouchId = null;
       }
     }
@@ -739,11 +834,33 @@ if (isMobileOrTouch) {
   renderer.domElement.addEventListener('touchcancel', endLook);
 }
 
+function renderStoryPage() {
+  if (!activeItem) return;
+  const pages = activeItem.pages;
+  document.getElementById('story-body').textContent = pages[currentPage];
+  const pageInd = document.getElementById('story-page-indicator');
+  if (pageInd) pageInd.textContent = `${currentPage + 1} / ${pages.length}`;
+
+  const nextBtn = document.getElementById('next-story-btn');
+  if (nextBtn) {
+    if (currentPage < pages.length - 1) {
+      nextBtn.style.display = 'inline-block';
+      nextBtn.textContent = `Next (${currentPage + 1}/${pages.length}) ▸`;
+    } else {
+      nextBtn.style.display = 'none';
+    }
+  }
+}
+
 function openModal(item) {
   isModalOpen = true;
+  activeItem = item;
+  currentPage = 0;
+
   document.getElementById('story-category').textContent = item.cat;
   document.getElementById('story-title').textContent = item.title;
-  document.getElementById('story-body').textContent = item.text;
+  renderStoryPage();
+
   const pCol = document.getElementById('story-photo-col');
   const vBtn = document.getElementById('view-photo-btn');
   if (item.photo && pCol) {
@@ -756,6 +873,7 @@ function openModal(item) {
     if (pCol) pCol.style.display = 'none';
     if (vBtn) vBtn.style.display = 'none';
   }
+
   document.getElementById('story-modal').style.display = 'block';
   document.getElementById('interact-prompt').style.display = 'none';
   const mobBtn = document.getElementById('mob-interact');
@@ -772,8 +890,20 @@ function openModal(item) {
   }
 }
 
+function advanceOrCloseModal() {
+  if (!activeItem) return closeModal();
+  if (currentPage < activeItem.pages.length - 1) {
+    currentPage++;
+    renderStoryPage();
+    playBeep(620, 0.12);
+  } else {
+    closeModal();
+  }
+}
+
 function closeModal() {
   isModalOpen = false;
+  activeItem = null;
   document.getElementById('story-modal').style.display = 'none';
   const cb = document.getElementById('completion-banner');
   if (cb && collected.size === interactables.length && !cb.dataset.shown) {
@@ -781,7 +911,6 @@ function closeModal() {
   }
 }
 
-// Bind both click and touchend for reliable mobile button response
 function bindTap(id, fn) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -789,6 +918,7 @@ function bindTap(id, fn) {
   el.addEventListener('click', fn);
 }
 
+bindTap('next-story-btn', advanceOrCloseModal);
 bindTap('close-story-btn', closeModal);
 bindTap('continue-btn', () => { document.getElementById('completion-banner').style.display = 'none'; });
 bindTap('start-btn', () => { document.getElementById('intro-screen').style.display = 'none'; initAudio(); });
@@ -801,7 +931,7 @@ bindTap('view-photo-btn', () => {
 bindTap('close-lightbox-btn', () => { document.getElementById('photo-lightbox').style.display = 'none'; });
 
 function hitWall(nx, nz) {
-  if (nx < -120 || nx > 195 || nz < -68 || nz > 42) return true;
+  if (nx < -152 || nx > 195 || nz < -70 || nz > 42) return true;
   return colliders.some(b => nx > b.minX && nx < b.maxX && nz > b.minZ && nz < b.maxZ);
 }
 
@@ -811,13 +941,22 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.getElapsedTime();
 
+  // Bus 3 Eastbound & Westbound
   const ec = t % 60;
   if (ec < 3.5) busEastbound.position.set(28.5, 0, -15.8);
   else if (ec < 24) busEastbound.position.set(28.5 + ((ec - 3.5) / 20.5) * 170, 0, -15.8);
-  else busEastbound.position.set(-130 + ((ec - 24) / 36) * 158.5, 0, -15.8);
+  else busEastbound.position.set(-145 + ((ec - 24) / 36) * 173.5, 0, -15.8);
 
   const wc = (t + 30) % 60;
-  busWestbound.position.set(wc < 3.5 ? -81 : 195 - ((wc - 3.5) / 56.5) * 325, 0, -20.2);
+  busWestbound.position.set(wc < 3.5 ? -81 : 195 - ((wc - 3.5) / 56.5) * 340, 0, -20.2);
+
+  // Ambient Walkers pacing along sidewalks
+  walkers.forEach(w => {
+    const s = Math.sin(t * w.speed + w.phase);
+    const c = Math.cos(t * w.speed + w.phase);
+    w.mesh.position.set(w.minX + ((s + 1) / 2) * (w.maxX - w.minX), 0, w.z);
+    w.mesh.rotation.y = c >= 0 ? Math.PI / 2 : -Math.PI / 2;
+  });
 
   if (!isModalOpen) {
     const ga = t * 0.22;
@@ -873,7 +1012,7 @@ function animate() {
       if (prompt) prompt.style.display = 'none';
       if (mobBtn) {
         mobBtn.style.display = 'block';
-        mobBtn.textContent = `View：${nearest.title}`;
+        mobBtn.textContent = `View: ${nearest.title}`;
       }
     } else {
       if (prompt) {

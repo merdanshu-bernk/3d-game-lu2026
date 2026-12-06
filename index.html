@@ -57,7 +57,7 @@
 
     /* HUD Top Right Checklist */
     #quest-panel {
-      position: fixed; top: 20px; right: 20px; width: 250px;
+      position: fixed; top: 20px; right: 20px; width: 255px;
       background: rgba(20, 25, 29, 0.82); border: 1px solid rgba(120, 144, 156, 0.35);
       padding: 12px 14px; border-radius: 4px; backdrop-filter: blur(4px);
       z-index: 50; font-size: 0.78rem;
@@ -67,7 +67,7 @@
       color: #cfd8dc; padding-bottom: 6px; margin-bottom: 6px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
-    #quest-list { list-style: none; line-height: 1.55; color: #90a4ae; }
+    #quest-list { list-style: none; line-height: 1.52; color: #90a4ae; }
     #quest-list li.collected { color: #80cbc4; text-decoration: line-through; }
 
     /* Controls Hint Bottom */
@@ -89,21 +89,26 @@
       color: #80cbc4; font-weight: bold; margin-right: 6px;
     }
 
-    /* Story Modal */
+    /* Story Modal (Multi-Paragraph Dialogue & Info) */
     #story-modal {
       display: none; position: fixed; top: 50%; left: 50%;
-      transform: translate(-50%, -50%); width: 520px; max-width: 90vw;
+      transform: translate(-50%, -50%); width: 540px; max-width: 90vw;
       background: rgba(24, 30, 35, 0.96); border: 1px solid #607d8b;
       padding: 24px 28px; border-radius: 8px; z-index: 200;
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
     }
-    #story-category {
-      font-size: 0.72rem; letter-spacing: 0.16em; color: #80cbc4;
-      text-transform: uppercase; margin-bottom: 6px;
+    #story-header-row {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
     }
-    #story-title { font-size: 1.3rem; color: #f0f4f7; margin-bottom: 12px; }
-    #story-content-wrap { display: flex; gap: 16px; align-items: flex-start; }
-    #story-body { font-size: 0.92rem; line-height: 1.65; color: #cfd8dc; flex: 1; }
+    #story-category {
+      font-size: 0.72rem; letter-spacing: 0.16em; color: #80cbc4; text-transform: uppercase;
+    }
+    #story-page-indicator {
+      font-size: 0.75rem; color: #90a4ae; font-weight: 600;
+    }
+    #story-title { font-size: 1.28rem; color: #f0f4f7; margin-bottom: 12px; }
+    #story-content-wrap { display: flex; gap: 16px; align-items: flex-start; min-height: 84px; }
+    #story-body { font-size: 0.94rem; line-height: 1.65; color: #cfd8dc; flex: 1; }
     #story-photo-col { display: none; flex-direction: column; align-items: center; gap: 8px; }
     #story-photo-thumb {
       width: 140px; height: 105px; object-fit: cover;
@@ -112,8 +117,10 @@
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
     .modal-actions button, #view-photo-btn {
       padding: 8px 16px; border-radius: 4px; border: 1px solid #607d8b;
-      background: #37474f; color: #eceff1; cursor: pointer; font-size: 0.82rem;
+      background: #37474f; color: #eceff1; cursor: pointer; font-size: 0.84rem;
+      touch-action: manipulation;
     }
+    #next-story-btn { background: #1e6f7a; border-color: #26a69a; color: #fff; font-weight: 600; }
     #close-story-btn { background: #26a69a; border-color: #26a69a; color: #fff; font-weight: 600; }
 
     /* Photo Lightbox */
@@ -147,16 +154,16 @@
       #intro-screen .subtitle { font-size: 0.88rem; margin-bottom: 1.2rem; }
       #hud-top-left { top: 10px; left: 10px; padding: 8px 10px; max-width: 48vw; }
       #zone-name { font-size: 0.85rem; }
-      #quest-panel { top: 10px; right: 10px; width: 165px; padding: 8px 10px; font-size: 0.68rem; }
+      #quest-panel { top: 10px; right: 10px; width: 170px; padding: 8px 10px; font-size: 0.66rem; }
       #controls-hint { display: none; }
       #story-modal {
-        width: 86vw; max-width: 340px; max-height: 62vh;
+        width: 86vw; max-width: 340px; max-height: 64vh;
         overflow-y: auto; padding: 14px 16px;
       }
       #story-title { font-size: 1rem; margin-bottom: 8px; }
-      #story-content-wrap { flex-direction: column; }
+      #story-content-wrap { flex-direction: column; min-height: 60px; }
       #story-body { font-size: 0.82rem; line-height: 1.5; }
-      #story-photo-thumb { width: 100%; max-height: 120px; }
+      #story-photo-thumb { width: 100%; max-height: 115px; }
     }
   </style>
 </head>
@@ -177,25 +184,29 @@
   <div id="quest-panel">
     <div id="quest-header">
       <span>Story Fragments</span>
-      <span id="quest-count">0 / 8</span>
+      <span id="quest-count">0 / 9</span>
     </div>
     <ul id="quest-list">
       <li id="frag-abandoned">○ Abandoned Kindergarten</li>
       <li id="frag-clinic">○ Medicīnas Centrs</li>
-      <li id="frag-maxima">○ Maxima X Corner</li>
+      <li id="frag-maxima">○ Maxima X & Parking</li>
       <li id="frag-mego">○ Neighbors at Mego</li>
-      <li id="frag-park">○ Slimnīcas Playground</li>
+      <li id="frag-board">○ Community Notice Board</li>
+      <li id="frag-park">○ West Park & Playground</li>
       <li id="frag-stadium">○ Daugavgrīva Stadium</li>
       <li id="frag-kids">○ After-School Kids</li>
-      <li id="frag-woodhouse">○ Courtyard Apartments</li>
+      <li id="frag-woodhouse">○ Courtyard & Villa Zone</li>
     </ul>
   </div>
 
-  <div id="controls-hint">WASD Move · Shift Sprint · Space Jump · Drag Look · E Interact</div>
+  <div id="controls-hint">WASD Move · Shift Sprint · Space Jump · Drag Look · E Interact / Next</div>
   <div id="interact-prompt"></div>
 
   <div id="story-modal">
-    <div id="story-category"></div>
+    <div id="story-header-row">
+      <div id="story-category"></div>
+      <div id="story-page-indicator">1 / 1</div>
+    </div>
     <h2 id="story-title"></h2>
     <div id="story-content-wrap">
       <p id="story-body"></p>
@@ -205,6 +216,7 @@
       </div>
     </div>
     <div class="modal-actions">
+      <button id="next-story-btn" type="button">Next ▸</button>
       <button id="close-story-btn" type="button">Close</button>
     </div>
   </div>
@@ -216,7 +228,7 @@
   </div>
 
   <div id="completion-banner">
-    <h3>All 8 Fieldwork Fragments Collected</h3>
+    <h3>All 9 Fieldwork Fragments Collected</h3>
     <p style="margin-top:8px;font-size:0.9rem;color:#b0bec5;">You have walked the Parādes iela corridor of Daugavgrīva.</p>
     <button id="continue-btn" type="button">Continue Exploring</button>
   </div>
@@ -228,6 +240,6 @@
       }
     }
   </script>
-  <script type="module" src="./js/main.js?v=3"></script>
+  <script type="module" src="./js/main.js?v=4"></script>
 </body>
 </html>
