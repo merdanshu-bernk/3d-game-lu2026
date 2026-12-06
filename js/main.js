@@ -746,7 +746,7 @@ const stadTarget = {
     '"Inside the high green ball-stop netting right past the Zviņu iela bus shelter, this running track doubles as our daily walking loop."',
     '"In the mornings and evenings, you see both young football players and older neighbors sharing the same red track."'
   ],
-  photo: './photos/stadium.jpg', cap: 'Daugavgrīva Stadium Track', ring: null
+  photo: './photos/stadiumtrack.jpg', cap: 'Daugavgrīva Stadium Track', ring: null
 };
 addTarget(stadTarget.id, gmas, -54, -25, 5.0, stadTarget.cat, stadTarget.title, stadTarget.pages, stadTarget.photo, stadTarget.cap);
 stadTarget.ring = interactables[interactables.length - 1].ring;
@@ -765,12 +765,12 @@ addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Two 
   '"Right next to us is the Omniva parcel locker and the sheltered Zviņu iela bus stop—everything in the neighborhood passes through here."'
 ], './photos/mego.jpg', 'Mego & Omniva on Parādes iela');
 
-// 8. Old Lady at the West Park & Playground
+// 8. Old Lady at the West Playground
 const grandma = makePerson(0x6a3d7a, 0xcfd8dc, 1, true); grandma.position.set(-136.7, 0.1, -45); grandma.rotation.y = Math.PI / 2;
-addTarget('frag-park', grandma, -135.5, -45, 5.2, 'RESIDENT DIALOGUE · WEST PARK', 'Old Lady at the West Park & Playground', [
+addTarget('frag-park', grandma, -135.5, -45, 5.2, 'RESIDENT DIALOGUE · WEST PARK', 'Old Lady at the West Playground', [
   '"Tucked to the left of Mego under the trees, this green park and playground give children a safe place away from the main bus road."',
   '"Behind the park toward Slimnīcas iela stand the brown apartment blocks where many of our longtime families live."'
-], './photos/park.jpg', 'Park & Playground West of Mego');
+], './photos/playground.jpg', 'Playground West of Mego');
 
 // 9. After-School Kids
 const kids = new THREE.Group();
