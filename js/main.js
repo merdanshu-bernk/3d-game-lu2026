@@ -649,14 +649,9 @@ addTarget('frag-clinic', clinicMesh, -38, -1, 6.2, 'HEALTHCARE · RECESSED COURT
   'Residents from surrounding blocks rely on its local pharmacy and daily family medicine services without traveling into central Riga.'
 ], './photos/clinic.jpg', 'Medicīnas Centrs');
 
-addTarget('frag-maxima', maximaMesh, -96, -13.0, 5.5, 'COMMERCIAL ANCHOR · PLĒKSNES CORNER', 'Maxima X & Parking Lot "P"', [
-  'Further west past the long white residential building and the P-signed parking lot where local cars park, Maxima X anchors the Plēksnes corner.',
-  'Facing Mego directly across Parādes iela, the two supermarkets form the everyday commercial heart of Daugavgrīva.'
-], './photos/maxima.jpg', 'Maxima X Facade');
-
 const w1 = makePerson(0x37474f, 0x211814); w1.position.set(-88.5, 0, -23.2);
 const w2 = makePerson(0x5c6bc0, 0xd4b468); w2.position.set(-90.0, 0, -23.2);
-addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Elīna & Katrīna, Neighbors Outside Mego', [
+addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Young Ladies Standing Outside Mego', [
   '"Directly across from Maxima X, this corner outside Mego is where we always bump into neighbors after picking up groceries."',
   '"Right next to us is the Omniva parcel locker and the sheltered Zviņu iela bus stop—everything in the neighborhood passes through here."'
 ], './photos/mego.jpg', 'Mego & Omniva on Parādes iela');
