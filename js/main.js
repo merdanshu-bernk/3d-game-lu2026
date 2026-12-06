@@ -349,7 +349,7 @@ createParkedCar(-71.8, -4.2, 0x7a2e2e); // Burgundy sedan
 // Maxima X with Detailed Glass Doors, Display Windows & Canopy (X = -96)
 const maximaSideMat = new THREE.MeshLambertMaterial({ color: 0x42494f });
 const maximaFrontMat = makeShopFrontMat('#42494f', '#1e3a6e');
-const maximaMesh = addBox(-96, 3.1, -6, 18, 6.2, 11, [maximaSideMat, maximaSideMat, maximaSideMat, maximaSideMat, maximaSideMat, maximaFrontMat]);
+addBox(-96, 3.1, -6, 18, 6.2, 11, [maximaSideMat, maximaSideMat, maximaSideMat, maximaSideMat, maximaSideMat, maximaFrontMat]);
 addSign(-96, 5.55, -11.6, 10, 1.9, makeTextTex('MAXIMA X', '#1e3a6e', '#fff', 512, 128, 62), Math.PI);
 const glassDoorMat = new THREE.MeshBasicMaterial({ color: 0x5c8496, transparent: true, opacity: 0.72 });
 const frameMat = new THREE.MeshLambertMaterial({ color: 0xdce4e8 });
@@ -427,16 +427,14 @@ function createDetachedHouse(x, z, style, fenceType = 'white') {
 // 1. Mego & Omniva (X = -96)
 const megoSideMat = new THREE.MeshLambertMaterial({ color: 0xb0533c });
 const megoFrontMat = makeShopFrontMat('#b0533c', '#1b4f9c');
-const megoMesh = addBox(-96, 3.8, -30, 18, 7.6, 12, [megoSideMat, megoSideMat, megoSideMat, megoSideMat, megoFrontMat, megoSideMat]);
+addBox(-96, 3.8, -30, 18, 7.6, 12, [megoSideMat, megoSideMat, megoSideMat, megoSideMat, megoFrontMat, megoSideMat]);
 addSign(-92, 6.85, -23.8, 6.5, 1.7, makeTextTex('mego', '#1b4f9c', '#f5c518', 256, 128, 72));
 addBox(-96, 1.4, -23.92, 3.4, 2.7, 0.14, glassDoorMat, false);
 addBox(-96, 1.4, -23.86, 0.12, 2.7, 0.18, frameMat, false);
 addBox(-96, 2.85, -23.4, 4.4, 0.16, 1.1, new THREE.MeshLambertMaterial({ color: 0x1b4f9c }), false);
 addBox(-86.2, 1.05, -26.2, 1.1, 2.1, 2.8, new THREE.MeshLambertMaterial({ color: 0xd49b27 }));
 
-// Community Notice Board (布告欄) right next to Mego (X = -83.8, Z = -23.5)
-const boardGroup = new THREE.Group();
-boardGroup.position.set(-83.8, 0, -23.5);
+// Community Notice Board right next to Mego (X = -83.8, Z = -23.5)
 const woodPostMat = new THREE.MeshLambertMaterial({ color: 0x5d4037 });
 addBox(-84.65, 1.15, -23.5, 0.1, 2.3, 0.1, woodPostMat, false);
 addBox(-82.95, 1.15, -23.5, 0.1, 2.3, 0.1, woodPostMat, false);
@@ -446,7 +444,6 @@ const bCanvas = document.createElement('canvas'); bCanvas.width = 256; bCanvas.h
 const bCtx = bCanvas.getContext('2d');
 bCtx.fillStyle = '#a67b5b'; bCtx.fillRect(0, 0, 256, 192);
 bCtx.strokeStyle = '#4e342e'; bCtx.lineWidth = 10; bCtx.strokeRect(0, 0, 256, 192);
-// Colorful posters & flyers pinned on board
 [
   [20, 20, 62, 74, '#f5f5f5'], [94, 22, 68, 66, '#fff3cd'], [174, 20, 60, 78, '#e3f2fd'],
   [24, 108, 76, 62, '#ffebee'], [114, 102, 54, 68, '#e8f5e9'], [180, 110, 54, 58, '#ffffff']
@@ -469,7 +466,6 @@ const barMat = new THREE.MeshLambertMaterial({ color: 0xcfd8dc });
 addBox(-128, 1.3, -43, 0.12, 2.6, 0.12, barMat, false);
 addBox(-130.5, 1.3, -43, 0.12, 2.6, 0.12, barMat, false);
 addBox(-129.25, 2.55, -43, 2.6, 0.1, 0.1, barMat, false);
-// Park Benches
 addBox(-137, 0.5, -45, 0.7, 0.18, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
 addBox(-137.3, 0.85, -45, 0.12, 0.65, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
 addBox(-137, 0.5, -50, 0.7, 0.18, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
@@ -549,27 +545,21 @@ function spawnTree(tx, tz, type = 'green') {
 }
 
 [
-  // South corridor trees
   [7, -3, 'yellow'], [5, -8, 'green'], [2, -2, 'dead'], [8, -10, 'yellow'], [1, -9, 'green'], [4, -11, 'dead'],
   [-14, -11, 'yellow'], [-29, -11, 'green'], [-48, -11, 'dead'], [-69, -11, 'yellow'], [-85, -11, 'green'],
-  // North corridor trees
   [11, -25, 'yellow'], [13, -33, 'green'], [30, -25, 'dead'], [44, -25, 'yellow'],
   [-30, -24.5, 'yellow'], [-75, -24.5, 'green'], [-109, -26, 'dead'],
-  // Sandy Woodland behind Mego (Z = -40 to -56)
   [-89, -41, 'green'], [-94, -44, 'yellow'], [-101, -42, 'green'], [-88, -51, 'yellow'], [-97, -53, 'green'], [-104, -50, 'dead'],
-  // Dense Trees inside Left/West Park around Grandma & Playground (X = -122 to -146)
   [-123, -37, 'green'], [-126, -54, 'yellow'], [-132, -55, 'green'], [-141, -38, 'yellow'],
   [-144, -44, 'green'], [-143, -52, 'green'], [-135, -36, 'dead'], [-123, -48, 'yellow'],
-  // Dense Tree Belt along Slimnīcas iela bordering the Villa District (Z = -63 to -68)
   [56, -64, 'green'], [64, -67, 'yellow'], [72, -63, 'green'], [80, -66, 'green'], [88, -64, 'yellow'],
   [96, -67, 'green'], [104, -63, 'dead'], [112, -66, 'green'], [120, -64, 'yellow'], [128, -67, 'green'],
   [136, -63, 'green'], [144, -66, 'yellow'], [152, -64, 'green'], [160, -67, 'green'], [168, -64, 'yellow'],
-  // East Lawn Trees
   [54, -11, 'yellow'], [92, -11, 'green'], [132, -11, 'dead'], [145, 2, 'yellow'], [162, 12, 'green'], [150, 22, 'yellow']
 ].forEach(([tx, tz, type]) => spawnTree(tx, tz, type));
 
-// 9. PROTAGONIST, AMBIENT PEDESTRIANS (NO DIALOGUE), REALISTIC BUS 3 & 9 STORY FRAGMENTS
-function makePerson(coatHex, hairHex, scale = 1, sit = false) {
+// 9. PROTAGONIST, AMBIENT PEDESTRIANS, BUS 3 & STORY FRAGMENTS
+function makePerson(coatHex, hairHex, scale = 1, sit = false, longHair = false) {
   const g = new THREE.Group(); g.scale.set(scale, scale, scale);
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.95, 0.35), new THREE.MeshLambertMaterial({ color: coatHex }));
   body.position.y = sit ? 0.95 : 1.2;
@@ -577,9 +567,18 @@ function makePerson(coatHex, hairHex, scale = 1, sit = false) {
   legs.position.set(0, sit ? 0.45 : 0.36, sit ? 0.2 : 0);
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 0.34), new THREE.MeshLambertMaterial({ color: 0xdcc0a8 }));
   head.position.y = sit ? 1.65 : 1.9;
-  const hair = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.2, 0.38), new THREE.MeshLambertMaterial({ color: hairHex }));
+  const hairMat = new THREE.MeshLambertMaterial({ color: hairHex });
+  const hair = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.2, 0.38), hairMat);
   hair.position.y = sit ? 1.8 : 2.05;
-  g.add(body, legs, head, hair); scene.add(g);
+  g.add(body, legs, head, hair);
+
+  if (longHair) {
+    const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.72, 0.16), hairMat);
+    backHair.position.set(0, sit ? 1.48 : 1.72, -0.15);
+    g.add(backHair);
+  }
+
+  scene.add(g);
   return g;
 }
 
@@ -588,11 +587,11 @@ player.children[2].material.color.setHex(0x4a2e1b);
 player.position.set(28.5, 0, -13.5);
 player.rotation.y = -Math.PI / 2;
 
-// Ambient Passersby (Standing or Walking along Sidewalks, No Interaction Needed)
+// 6 Non-Interactable Pedestrians — Each with a Distinct Coat Color
 const standingPedestrians = [
-  { x: -79.2, z: -24.2, rot: 0, coat: 0x455a64, hair: 0x3e2723 },       // Waiting at bus shelter
-  { x: -101.5, z: -12.2, rot: Math.PI, coat: 0x6d4c41, hair: 0xd4b468 }, // Outside Maxima X
-  { x: 35.0, z: -12.8, rot: -Math.PI / 2, coat: 0x37474f, hair: 0x1b1b1b } // Near Zviņu iela corner
+  { x: -79.2, z: -24.2, rot: 0, coat: 0x2e5e4e, hair: 0x3e2723 },       // Forest green coat (Bus shelter)
+  { x: -101.5, z: -12.2, rot: Math.PI, coat: 0x8e3b46, hair: 0xd4b468 }, // Burgundy coat (Outside Maxima X)
+  { x: 35.0, z: -12.8, rot: -Math.PI / 2, coat: 0xc49a3a, hair: 0x1b1b1b } // Mustard yellow coat (Zviņu corner)
 ];
 standingPedestrians.forEach(p => {
   const m = makePerson(p.coat, p.hair);
@@ -601,9 +600,9 @@ standingPedestrians.forEach(p => {
 });
 
 const walkers = [
-  { mesh: makePerson(0x546e7a, 0x211814), minX: -68, maxX: -12, z: -12.6, speed: 0.14, phase: 0.2 },
-  { mesh: makePerson(0x8d6e63, 0xc9a85c), minX: 55, maxX: 135, z: -12.6, speed: 0.11, phase: 1.5 },
-  { mesh: makePerson(0x4a6572, 0x3e2723), minX: -72, maxX: -28, z: -23.6, speed: 0.13, phase: 2.8 }
+  { mesh: makePerson(0x2b4c7e, 0x211814), minX: -68, maxX: -12, z: -12.6, speed: 0.14, phase: 0.2 }, // Navy blue coat
+  { mesh: makePerson(0xb56544, 0xc9a85c), minX: 55, maxX: 135, z: -12.6, speed: 0.11, phase: 1.5 },  // Terracotta coat
+  { mesh: makePerson(0x6c5b7b, 0x3e2723), minX: -72, maxX: -28, z: -23.6, speed: 0.13, phase: 2.8 }  // Plum gray coat
 ];
 
 function makeBus() {
@@ -631,35 +630,74 @@ function makeBus() {
 const busEastbound = makeBus();
 const busWestbound = makeBus(); busWestbound.rotation.y = Math.PI;
 
-// Multi-Paragraph Story & Dialogue System (`pages` array allows step-by-step reading)
-function addTarget(id, mesh, x, z, r, cat, title, pages, photo = null, cap = '') {
+function addTarget(id, mesh, x, z, r, cat, title, pages, photo = null, cap = '', topics = null) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.85, 16), new THREE.MeshBasicMaterial({ color: 0x80cbc4, side: THREE.DoubleSide, transparent: true, opacity: 0.8 }));
   ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.16, z);
   scene.add(ring);
-  interactables.push({ id, mesh, pos: new THREE.Vector3(x, 1, z), rSq: r * r, cat, title, pages, photo, cap, ring });
+  interactables.push({ id, mesh, pos: new THREE.Vector3(x, 1, z), rSq: r * r, cat, title, pages, photo, cap, topics, ring });
 }
 
 addTarget('frag-abandoned', abandonedMesh, 18, -11.5, 5.5, 'URBAN MEMORY · ZVIŅU IELA STOP', 'Abandoned Kindergarten & Sandy Yard', [
   'Right beside the Zviņu iela bus stop, a low gray fence encloses a sandy playground with a slide, seesaw, and pull-up bars.',
   'Set back behind the yard stands the white former kindergarten building—a quiet remnant of Soviet-era neighborhood infrastructure.'
-]);
+], './photos/kindergarten.jpg', 'Abandoned Kindergarten & Sandy Yard');
 
 addTarget('frag-clinic', clinicMesh, -38, -1, 6.2, 'HEALTHCARE · RECESSED COURTYARD', 'Medicīnas Centrs & Aptieka', [
   'Walking back toward where Bus 3 came from—past the white and red apartment blocks—this outpatient clinic sits recessed behind a quiet courtyard.',
   'Residents from surrounding blocks rely on its local pharmacy and daily family medicine services without traveling into central Riga.'
 ], './photos/clinic.jpg', 'Medicīnas Centrs');
 
-const w1 = makePerson(0x37474f, 0x211814); w1.position.set(-88.5, 0, -23.2);
-const w2 = makePerson(0x5c6bc0, 0xd4b468); w2.position.set(-90.0, 0, -23.2);
+// Two Young Ladies Outside Mego: Long Black Hair & Long Blonde Hair
+const w1 = makePerson(0x37474f, 0x1b1614, 1, false, true); w1.position.set(-88.5, 0, -23.2);
+const w2 = makePerson(0x5c6bc0, 0xe6c35c, 1, false, true); w2.position.set(-90.0, 0, -23.2);
+addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Young Ladies Standing Outside Mego', [
+  '"Directly across from Maxima X, this corner outside Mego is where we always bump into neighbors after picking up groceries."',
+  '"Right next to us is the Omniva parcel locker and the sheltered Zviņu iela bus stop—everything in the neighborhood passes through here."'
+], './photos/mego.jpg', 'Mego & Omniva on Parādes iela');
 addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Young Ladies Standing Outside Mego', [
   '"Directly across from Maxima X, this corner outside Mego is where we always bump into neighbors after picking up groceries."',
   '"Right next to us is the Omniva parcel locker and the sheltered Zviņu iela bus stop—everything in the neighborhood passes through here."'
 ], './photos/mego.jpg', 'Mego & Omniva on Parādes iela');
 
-addTarget('frag-board', noticeBoardMesh, -83.8, -22.5, 4.2, 'COMMUNITY ARCHIVE · NOTICE BOARD', 'Neighborhood Notice Board by Mego', [
-  'Pinned layers of local announcements, lost-cat flyers, and community notices cover this wooden board beside Mego.',
-  'Even in a digital age, residents pause here to check local repair services, apartment meetings, and neighborhood news.'
-], './photos/mego.jpg', 'Community Notice Board');
+addTarget('frag-board', noticeBoardMesh, -83.8, -22.5, 4.2, 'COMMUNITY ARCHIVE · NOTICE BOARD', 'Daugavgrīva Historical Archive', [
+  'Select a topic below to explore the history, origins, and transformation of Daugavgrīva.'
+], './photos/board.jpg', 'Community Notice Board by Mego', [
+  {
+    label: '1. Location & Significance',
+    pages: [
+      '• Located in northwestern Riga, near the mouth of the Daugava.\n• Occupies the northeastern part of Buļļu Island, between the Gulf of Riga and the Buļļupe.',
+      '• Historically called the "key to Riga" because it controlled maritime access and trade.\n\nSource: Apkaimes — Daugavgrīva Vēsture (apkaimes.lv/daugavgriva/vesture/)'
+    ]
+  },
+  {
+    label: '2. Origins & Star Fortress',
+    pages: [
+      '• 1205: A Cistercian monastery was founded near the former river mouth, at a different site from today’s fortress.\n• 1567: The Daugava changed course, increasing the importance of the new river mouth.',
+      '• 1608: Swedish forces built a defensive position there.\n• 1624: The Swedish king ordered its reconstruction; subsequent development produced a star-shaped fortress.\n\nSources: Nacionālā enciklopēdija; Apkaimes'
+    ]
+  },
+  {
+    label: '3. Port & Settlement',
+    pages: [
+      '• The settlement probably developed around soldiers’ families and craftsmen.\n• Port activities, ship repair and railway connections supported nineteenth-century growth.',
+      '• In 1909, approximately 2,000 civilians lived there, including port workers, factory workers, sailors and fishermen.\n\nSource: Nacionālā enciklopēdija — Daugavgrīva'
+    ]
+  },
+  {
+    label: '4. Twentieth-Century Changes',
+    pages: [
+      '• Military use continued under the Russian Empire, independent Latvia and the Soviet Union.\n• 1924: Incorporated into Riga.',
+      '• 1945: Residents were forcibly relocated for a Soviet naval base and housing for naval officers’ families.\n• Post-war construction transformed the neighbourhood; high-rise prefabricated housing construction began in the 1970s.\n\nSource: Nacionālā enciklopēdija — Daugavgrīva'
+    ]
+  },
+  {
+    label: '5. Present-Day Features & Sources',
+    pages: [
+      '• The partly ruined fortress retains ramparts and surviving buildings.\n• Guided tours and occasional cultural events give the former military site new uses.\n• Nearby protected coastal habitats within Piejūra Nature Park support rare plants and birds.',
+      'Sources:\n[1] Nacionālā enciklopēdija — Daugavgrīva (enciklopedija.lv)\n[2] Apkaimes — Daugavgrīva Vēsture (apkaimes.lv)\n[3] LiveRiga — Daugavgrīva Fortress (liveriga.com)'
+    ]
+  }
+]);
 
 const grandma = makePerson(0x6a3d7a, 0xcfd8dc, 1, true); grandma.position.set(-136.7, 0.1, -45); grandma.rotation.y = Math.PI / 2;
 addTarget('frag-park', grandma, -135.5, -45, 5.2, 'RESIDENT DIALOGUE · WEST PARK', 'Velta, Grandmother on the Park Bench', [
@@ -706,9 +744,10 @@ addTarget('frag-woodhouse', colorfulAptMesh, 114, -10, 6.5, 'URBAN MORPHOLOGY ·
   'Directly across Parādes iela lies a full neighborhood of varied detached villas with white and wooden fences, bordered by dense trees along Slimnīcas iela.'
 ]);
 
-// 10. INPUT (DESKTOP + FULL MOBILE TOUCH & MULTI-PAGE DIALOGUE), MODALS & ANIMATION LOOP
+// 10. INPUT (DESKTOP + FULL MOBILE TOUCH & MULTI-PAGE / TOPIC DIALOGUE), MODALS & ANIMATION LOOP
 const keys = {};
 let isModalOpen = false, nearest = null, activeItem = null, currentPage = 0, currentPhoto = null;
+let activePages = [];
 let camYaw = 1.35, camPitch = 0.36, dragging = false, px = 0, py = 0, vy = 0, grounded = true;
 let joyX = 0, joyY = 0, lookTouchId = null, joyTouchId = null, tapStartX = 0, tapStartY = 0, tapStartTime = 0;
 const collected = new Set();
@@ -829,18 +868,52 @@ if (isMobileOrTouch) {
   renderer.domElement.addEventListener('touchcancel', endLook);
 }
 
-function renderStoryPage() {
-  if (!activeItem) return;
-  const pages = activeItem.pages;
-  document.getElementById('story-body').textContent = pages[currentPage];
+function showTopicMenu(item) {
+  activePages = [];
+  const topicsEl = document.getElementById('story-topics');
+  const wrapEl = document.getElementById('story-content-wrap');
+  const nextBtn = document.getElementById('next-story-btn');
+  const backBtn = document.getElementById('back-topics-btn');
   const pageInd = document.getElementById('story-page-indicator');
-  if (pageInd) pageInd.textContent = `${currentPage + 1} / ${pages.length}`;
+
+  document.getElementById('story-title').textContent = item.title;
+  if (pageInd) pageInd.textContent = `${item.topics.length} Topics`;
+  if (nextBtn) nextBtn.style.display = 'none';
+  if (backBtn) backBtn.style.display = 'none';
+  if (wrapEl) wrapEl.style.display = 'none';
+
+  topicsEl.innerHTML = '';
+  topicsEl.style.display = 'flex';
+  item.topics.forEach(topic => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'topic-btn';
+    btn.textContent = topic.label;
+    btn.addEventListener('click', () => {
+      topicsEl.style.display = 'none';
+      if (wrapEl) wrapEl.style.display = 'flex';
+      if (backBtn) backBtn.style.display = 'inline-block';
+      document.getElementById('story-title').textContent = topic.label;
+      activePages = topic.pages;
+      currentPage = 0;
+      renderStoryPage();
+      playBeep(580, 0.12);
+    });
+    topicsEl.appendChild(btn);
+  });
+}
+
+function renderStoryPage() {
+  if (!activePages.length) return;
+  document.getElementById('story-body').textContent = activePages[currentPage];
+  const pageInd = document.getElementById('story-page-indicator');
+  if (pageInd) pageInd.textContent = `${currentPage + 1} / ${activePages.length}`;
 
   const nextBtn = document.getElementById('next-story-btn');
   if (nextBtn) {
-    if (currentPage < pages.length - 1) {
+    if (currentPage < activePages.length - 1) {
       nextBtn.style.display = 'inline-block';
-      nextBtn.textContent = `Next (${currentPage + 1}/${pages.length}) ▸`;
+      nextBtn.textContent = `Next (${currentPage + 1}/${activePages.length}) ▸`;
     } else {
       nextBtn.style.display = 'none';
     }
@@ -853,8 +926,6 @@ function openModal(item) {
   currentPage = 0;
 
   document.getElementById('story-category').textContent = item.cat;
-  document.getElementById('story-title').textContent = item.title;
-  renderStoryPage();
 
   const pCol = document.getElementById('story-photo-col');
   const vBtn = document.getElementById('view-photo-btn');
@@ -867,6 +938,21 @@ function openModal(item) {
     currentPhoto = null;
     if (pCol) pCol.style.display = 'none';
     if (vBtn) vBtn.style.display = 'none';
+  }
+
+  const topicsEl = document.getElementById('story-topics');
+  const wrapEl = document.getElementById('story-content-wrap');
+  const backBtn = document.getElementById('back-topics-btn');
+
+  if (item.topics && item.topics.length > 0) {
+    showTopicMenu(item);
+  } else {
+    if (topicsEl) topicsEl.style.display = 'none';
+    if (backBtn) backBtn.style.display = 'none';
+    if (wrapEl) wrapEl.style.display = 'flex';
+    document.getElementById('story-title').textContent = item.title;
+    activePages = item.pages;
+    renderStoryPage();
   }
 
   document.getElementById('story-modal').style.display = 'block';
@@ -887,10 +973,13 @@ function openModal(item) {
 
 function advanceOrCloseModal() {
   if (!activeItem) return closeModal();
-  if (currentPage < activeItem.pages.length - 1) {
+  if (activePages.length > 0 && currentPage < activePages.length - 1) {
     currentPage++;
     renderStoryPage();
     playBeep(620, 0.12);
+  } else if (activeItem.topics && activeItem.topics.length > 0 && activePages.length > 0) {
+    showTopicMenu(activeItem);
+    playBeep(480, 0.12);
   } else {
     closeModal();
   }
@@ -899,6 +988,7 @@ function advanceOrCloseModal() {
 function closeModal() {
   isModalOpen = false;
   activeItem = null;
+  activePages = [];
   document.getElementById('story-modal').style.display = 'none';
   const cb = document.getElementById('completion-banner');
   if (cb && collected.size === interactables.length && !cb.dataset.shown) {
@@ -913,6 +1003,7 @@ function bindTap(id, fn) {
   el.addEventListener('click', fn);
 }
 
+bindTap('back-topics-btn', () => { if (activeItem && activeItem.topics) showTopicMenu(activeItem); });
 bindTap('next-story-btn', advanceOrCloseModal);
 bindTap('close-story-btn', closeModal);
 bindTap('continue-btn', () => { document.getElementById('completion-banner').style.display = 'none'; });

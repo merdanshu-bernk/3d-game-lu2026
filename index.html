@@ -123,6 +123,22 @@
     #next-story-btn { background: #1e6f7a; border-color: #26a69a; color: #fff; font-weight: 600; }
     #close-story-btn { background: #26a69a; border-color: #26a69a; color: #fff; font-weight: 600; }
 
+    /* Notice Board Topic Menu */
+    #story-topics {
+      display: none; flex-direction: column; gap: 8px; margin-top: 8px; width: 100%;
+    }
+    .topic-btn {
+      text-align: left; padding: 10px 14px; border-radius: 5px;
+      border: 1px solid #546e7a; background: #2b363d; color: #eceff1;
+      font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+    }
+    .topic-btn:hover { background: #37474f; border-color: #80cbc4; }
+    #back-topics-btn {
+      display: none; background: #455a64; border-color: #607d8b; color: #eceff1;
+    }
+
     /* Photo Lightbox */
     #photo-lightbox {
       display: none; position: fixed; inset: 0; background: rgba(10, 14, 17, 0.92);
@@ -184,12 +200,11 @@
   <div id="quest-panel">
     <div id="quest-header">
       <span>Story Fragments</span>
-      <span id="quest-count">0 / 9</span>
+      <span id="quest-count">0 / 8</span>
     </div>
     <ul id="quest-list">
       <li id="frag-abandoned">○ Abandoned Kindergarten</li>
       <li id="frag-clinic">○ Medicīnas Centrs</li>
-      <li id="frag-maxima">○ Maxima X & Parking</li>
       <li id="frag-mego">○ Neighbors at Mego</li>
       <li id="frag-board">○ Community Notice Board</li>
       <li id="frag-park">○ West Park & Playground</li>
@@ -208,14 +223,16 @@
       <div id="story-page-indicator">1 / 1</div>
     </div>
     <h2 id="story-title"></h2>
+    <div id="story-topics"></div>
     <div id="story-content-wrap">
-      <p id="story-body"></p>
+      <p id="story-body" style="white-space: pre-line;"></p>
       <div id="story-photo-col">
         <img id="story-photo-thumb" src="" alt="Fieldwork photo" />
         <button id="view-photo-btn" type="button">Enlarge Photo</button>
       </div>
     </div>
     <div class="modal-actions">
+      <button id="back-topics-btn" type="button">◂ All Topics</button>
       <button id="next-story-btn" type="button">Next ▸</button>
       <button id="close-story-btn" type="button">Close</button>
     </div>
