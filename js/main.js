@@ -25,9 +25,9 @@ sCtx.fillStyle = 'rgba(235, 240, 244, 0.35)';
 });
 
 scene.background = new THREE.CanvasTexture(skyCanvas);
-scene.fog = new THREE.FogExp2(0xc4c9c7, 0.0048);
+scene.fog = new THREE.FogExp2(0xc4c9c7, 0.0046);
 
-const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.5, 440);
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.5, 460);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(1);
@@ -184,8 +184,9 @@ function addSign(x, y, z, w, h, tex, rotY = 0) {
 // 4. STREET GRID
 const matAsphalt = new THREE.MeshLambertMaterial({ color: 0x373c40 });
 const matRoof = new THREE.MeshLambertMaterial({ color: 0x32383c });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 220), new THREE.MeshLambertMaterial({ color: 0x545f56 }));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 260), new THREE.MeshLambertMaterial({ color: 0x545f56 }));
 ground.rotation.x = -Math.PI / 2;
+ground.position.z = -18;
 scene.add(ground);
 
 function addRoad(x, z, w, d, name, vert = false) {
@@ -200,12 +201,12 @@ function addRoad(x, z, w, d, name, vert = false) {
   scene.add(plane);
 }
 
-addRoad(25, -74, 370, 6.5, 'Slimnīcas / Lēpju iela');
+addRoad(25, -52, 370, 6.2, 'Slimnīcas / Lēpju iela');
 addRoad(25, -18, 370, 9.0, 'Parādes iela');
 addRoad(25, 46, 370, 6.5, 'Birzes iela');
-addRoad(-116, -12, 8.0, 150, 'Plēksnes iela', true);
-addRoad(48, -12, 6.5, 150, 'Zviņu iela', true);
-addRoad(178, -12, 7.5, 155, 'Birutas Baumanes aleja', true);
+addRoad(-116, -24, 8.0, 175, 'Plēksnes iela', true);
+addRoad(48, -24, 6.5, 175, 'Zviņu iela', true);
+addRoad(178, -24, 7.5, 180, 'Birutas Baumanes aleja', true);
 
 // 5. BUS STOPS & ARRIVAL NOTICE BOARD
 function createBusStopPole(x, z, stopName, rotY = 0) {
@@ -238,7 +239,6 @@ function createBusStopPole(x, z, stopName, rotY = 0) {
 
 createBusStopPole(28.5, -12.6, 'Zviņu\niela', 0);
 
-// Community Notice Board right next to the Zviņu iela arrival bus stop (X = 31.2, Z = -12.6)
 const woodPostMat = new THREE.MeshLambertMaterial({ color: 0x5d4037 });
 addBox(30.35, 1.15, -12.6, 0.1, 2.3, 0.1, woodPostMat, false);
 addBox(32.05, 1.15, -12.6, 0.1, 2.3, 0.1, woodPostMat, false);
@@ -439,11 +439,11 @@ function createDetachedHouse(x, z, style, fenceType = 'white') {
 ].forEach(([vx, vz, st, fn]) => createDetachedHouse(vx, vz, st, fn));
 
 [
-  [60, -48, 3, 'wood'], [76, -48, 4, 'white'], [92, -48, 1, 'wood'], [108, -48, 2, 'white'],
-  [124, -48, 3, 'wood'], [140, -48, 4, 'white'], [156, -48, 2, 'wood']
+  [60, -45, 3, 'wood'], [76, -45, 4, 'white'], [92, -45, 1, 'wood'], [108, -45, 2, 'white'],
+  [124, -45, 3, 'wood'], [140, -45, 4, 'white'], [156, -45, 2, 'wood']
 ].forEach(([vx, vz, st, fn]) => createDetachedHouse(vx, vz, st, fn));
 
-// 8. NORTH SIDE WEST OF ZVIŅU IELA (MEGO -> SANDY WOODLAND -> LEFT PARK & BROWN APTS -> STADIUM -> SCHOOL)
+// 8. NORTH SIDE WEST OF ZVIŅU IELA
 const megoSideMat = new THREE.MeshLambertMaterial({ color: 0xb0533c });
 const megoFrontMat = makeShopFrontMat('#b0533c', '#1b4f9c');
 addBox(-96, 3.8, -30, 18, 7.6, 12, [megoSideMat, megoSideMat, megoSideMat, megoSideMat, megoFrontMat, megoSideMat]);
@@ -453,24 +453,27 @@ addBox(-96, 1.4, -23.86, 0.12, 2.7, 0.18, frameMat, false);
 addBox(-96, 2.85, -23.4, 4.4, 0.16, 1.1, new THREE.MeshLambertMaterial({ color: 0x1b4f9c }), false);
 addBox(-86.2, 1.05, -26.2, 1.1, 2.1, 2.8, new THREE.MeshLambertMaterial({ color: 0xd49b27 }));
 
-addBox(-96, 0.05, -48, 22, 0.1, 20, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
+addBox(-96, 0.05, -45, 22, 0.1, 16, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
 
-addBox(-134, 0.05, -46, 30, 0.1, 24, new THREE.MeshLambertMaterial({ color: 0x456347 }), false);
-addBox(-132, 0.07, -45, 14, 0.14, 11, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
+// Full Green Park & Playground West of Mego (X = -134, Z = -40)
+addBox(-134, 0.05, -40, 30, 0.1, 22, new THREE.MeshLambertMaterial({ color: 0x456347 }), false);
+addBox(-132, 0.07, -39, 14, 0.14, 11, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
 const barMat = new THREE.MeshLambertMaterial({ color: 0xcfd8dc });
-addBox(-128, 1.3, -43, 0.12, 2.6, 0.12, barMat, false);
-addBox(-130.5, 1.3, -43, 0.12, 2.6, 0.12, barMat, false);
-addBox(-129.25, 2.55, -43, 2.6, 0.1, 0.1, barMat, false);
-addBox(-137, 0.5, -45, 0.7, 0.18, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
-addBox(-137.3, 0.85, -45, 0.12, 0.65, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
-addBox(-137, 0.5, -50, 0.7, 0.18, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
-addBox(-137.3, 0.85, -50, 0.12, 0.65, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
+addBox(-128, 1.3, -37, 0.12, 2.6, 0.12, barMat, false);
+addBox(-130.5, 1.3, -37, 0.12, 2.6, 0.12, barMat, false);
+addBox(-129.25, 2.55, -37, 2.6, 0.1, 0.1, barMat, false);
+addBox(-137, 0.5, -39, 0.7, 0.18, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
+addBox(-137.3, 0.85, -39, 0.12, 0.65, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
+addBox(-137, 0.5, -44, 0.7, 0.18, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
+addBox(-137.3, 0.85, -44, 0.12, 0.65, 2.6, new THREE.MeshLambertMaterial({ color: 0x5d4037 }), false);
 
+// Brown Apartment Buildings north of Slimnīcas iela (Z = -63)
 const brownAptMat = getFacadeMat(0x6b4735, 5, 5);
-addBox(-138, 6.5, -65, 18, 13, 9, brownAptMat);
-addBox(-116, 6.5, -65, 18, 13, 9, brownAptMat);
-addBox(-94, 6.5, -65, 18, 13, 9, brownAptMat);
+addBox(-138, 6.5, -63, 18, 13, 9, brownAptMat);
+addBox(-116, 6.5, -63, 18, 13, 9, brownAptMat);
+addBox(-94, 6.5, -63, 18, 13, 9, brownAptMat);
 
+// Stadium & Running Track (X = -54, Z = -34)
 addBox(-54, 0.06, -34, 34, 0.12, 20, new THREE.MeshLambertMaterial({ color: 0x6e4d47 }), false);
 addBox(-54, 0.08, -34, 25, 0.15, 13, new THREE.MeshLambertMaterial({ color: 0x4a6348 }), false);
 addSign(-71.2, 1.5, -29, 4.2, 2.1, makeTextTex('RĪGAS FUTBOLA SKOLAS\nSPORTA BĀZE "DAUGAVGRĪVA"', '#167596', '#fff', 512, 256, 30), -Math.PI / 2);
@@ -502,9 +505,73 @@ scene.add(netNorth, netWest, netEast, netSouthL, netSouthR);
   addBox(px, 2.1, pz, 0.14, 4.2, 0.14, netPostMat, false);
 });
 
-addBox(-6, 4.75, -34, 22, 9.5, 14, getFacadeMat(0x8d9499, 7, 3));
-addSign(-6, 8.2, -26.8, 12, 1.6, makeTextTex('RĪGAS DAUGAVGRĪVAS PAMATSKOLA', '#1e3a6e', '#ffffff', 512, 96, 30));
+// Rīga Daugavgrīva School + Open Forecourt + Entrance Steps & Doors
+addBox(-6, 4.75, -39, 22, 9.5, 13, getFacadeMat(0x8d9499, 7, 3));
+addBox(-6, 0.045, -27.5, 24, 0.09, 10.5, new THREE.MeshLambertMaterial({ color: 0x7a8085 }), false);
 
+const stepMat = new THREE.MeshLambertMaterial({ color: 0xb0b8bd });
+addBox(-6, 0.12, -31.1, 4.8, 0.24, 1.5, stepMat, false);
+addBox(-6, 0.24, -31.55, 4.4, 0.48, 1.1, stepMat, false);
+addBox(-6, 0.36, -32.0, 4.0, 0.72, 0.75, stepMat, false);
+
+const doorFrameMat = new THREE.MeshLambertMaterial({ color: 0x1e3a6e });
+addBox(-6, 1.95, -32.42, 3.2, 2.6, 0.18, doorFrameMat, false);
+addBox(-6, 1.95, -32.36, 2.75, 2.35, 0.14, glassDoorMat, false);
+addBox(-6, 1.95, -32.32, 0.10, 2.35, 0.18, frameMat, false);
+addBox(-6, 3.38, -31.65, 4.2, 0.20, 1.8, doorFrameMat, false);
+addSign(-6, 7.8, -32.35, 12, 1.6, makeTextTex('RĪGAS DAUGAVGRĪVAS PAMATSKOLA', '#1e3a6e', '#ffffff', 512, 96, 30));
+
+// Another Kindergarten Across the Street Behind the School
+addBox(-6, 3.2, -83, 18, 6.4, 10, getFacadeMat(0xe5d3b3, 6, 2));
+addBox(-6, 6.55, -83, 18.6, 0.3, 10.6, matRoof, false);
+addBox(-6, 0.05, -67, 22, 0.1, 14, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
+
+[[-0.65, -0.65], [0.65, -0.65], [-0.65, 0.65], [0.65, 0.65]].forEach(([dx, dz]) => {
+  addBox(-11.5 + dx, 1.35, -67 + dz, 0.12, 2.7, 0.12, rustMetal, false);
+});
+addBox(-11.5, 1.85, -67, 1.45, 0.14, 1.45, rustMetal, false);
+const kRoof2 = new THREE.Mesh(new THREE.ConeGeometry(1.15, 0.85, 4), redRoofMat);
+kRoof2.position.set(-11.5, 3.1, -67); kRoof2.rotation.y = Math.PI / 4;
+scene.add(kRoof2);
+const kChute2 = new THREE.Group();
+kChute2.position.set(-11.5, 1.02, -65.0);
+kChute2.rotation.x = -0.56;
+kChute2.add(
+  new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.1, 3.3), slideChuteMat),
+  new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 3.3), yellowRailMat).translateX(-0.48).translateY(0.12),
+  new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 3.3), yellowRailMat).translateX(0.48).translateY(0.12)
+);
+scene.add(kChute2);
+
+addBox(-7.2, 1.35, -66.5, 0.12, 2.7, 0.12, rustMetal, false);
+addBox(-3.8, 1.35, -66.5, 0.12, 2.7, 0.12, rustMetal, false);
+addBox(-5.5, 2.68, -66.5, 3.6, 0.12, 0.12, rustMetal, false);
+[-6.2, -4.8].forEach(sx => {
+  addBox(sx - 0.22, 1.65, -66.5, 0.04, 2.0, 0.04, barMat, false);
+  addBox(sx + 0.22, 1.65, -66.5, 0.04, 2.0, 0.04, barMat, false);
+  addBox(sx, 0.65, -66.5, 0.55, 0.08, 0.28, redRoofMat, false);
+});
+
+addBox(-0.6, 1.15, -66.5, 0.1, 2.3, 0.1, rustMetal, false);
+addBox(1.2, 1.15, -66.5, 0.1, 2.3, 0.1, rustMetal, false);
+addBox(0.3, 2.25, -66.5, 1.9, 0.08, 0.08, yellowRailMat, false);
+addBox(2.6, 0.85, -66.5, 0.1, 1.7, 0.1, rustMetal, false);
+addBox(1.9, 1.65, -66.5, 1.5, 0.08, 0.08, yellowRailMat, false);
+
+const shrubMat = new THREE.MeshLambertMaterial({ color: 0x355e3b });
+const shrubGeo = new THREE.SphereGeometry(0.85, 7, 6);
+[
+  [-17.5, -59], [-14.5, -59], [-11.5, -59], [-1.0, -59], [2.0, -59], [5.0, -59],
+  [-18.2, -63], [-18.2, -67], [-18.2, -71], [-18.2, -75],
+  [6.2, -63], [6.2, -67], [6.2, -71], [6.2, -75]
+].forEach(([bx, bz]) => {
+  const bush = new THREE.Mesh(shrubGeo, shrubMat);
+  bush.scale.set(1.25, 0.85, 1.15);
+  bush.position.set(bx, 0.55, bz);
+  scene.add(bush);
+});
+
+// Red/White Apartments before Zviņu iela
 addBox(22, 6.5, -30, 13, 13, 9, getFacadeMat(0xb55d3d, 5, 5));
 addBox(38, 6.5, -30, 13, 13, 9, getFacadeMat(0xe2e6e8, 5, 5));
 
@@ -536,21 +603,26 @@ function spawnTree(tx, tz, type = 'green') {
 }
 
 [
+  [-16.8, -24.5, 'green'], [-16.8, -28.0, 'yellow'], [-16.8, -31.5, 'green'],
+  [4.8, -24.5, 'green'], [4.8, -28.0, 'yellow'], [4.8, -31.5, 'green'],
+  [-19.5, -60, 'green'], [-19.5, -66, 'yellow'], [-19.5, -72, 'green'], [-19.5, -78, 'yellow'],
+  [7.5, -60, 'yellow'], [7.5, -66, 'green'], [7.5, -72, 'yellow'], [7.5, -78, 'green'],
+  [-14, -89, 'green'], [-6, -89, 'yellow'], [2, -89, 'green'],
   [7, -3, 'yellow'], [5, -8, 'green'], [2, -2, 'dead'], [8, -10, 'yellow'], [1, -9, 'green'], [4, -11, 'dead'],
   [-14, -11, 'yellow'], [-29, -11, 'green'], [-48, -11, 'dead'], [-69, -11, 'yellow'], [-85, -11, 'green'],
   [11, -25, 'yellow'], [13, -33, 'green'], [30, -25, 'dead'], [44, -25, 'yellow'],
   [-30, -24.5, 'yellow'], [-75, -24.5, 'green'], [-109, -26, 'dead'],
-  [-89, -41, 'green'], [-94, -44, 'yellow'], [-101, -42, 'green'], [-88, -51, 'yellow'], [-97, -53, 'green'], [-104, -50, 'dead'],
-  [-123, -37, 'green'], [-126, -54, 'yellow'], [-132, -55, 'green'], [-141, -38, 'yellow'],
-  [-144, -44, 'green'], [-143, -52, 'green'], [-135, -36, 'dead'], [-123, -48, 'yellow'],
-  [56, -64, 'green'], [64, -67, 'yellow'], [72, -63, 'green'], [80, -66, 'green'], [88, -64, 'yellow'],
-  [96, -67, 'green'], [104, -63, 'dead'], [112, -66, 'green'], [120, -64, 'yellow'], [128, -67, 'green'],
-  [136, -63, 'green'], [144, -66, 'yellow'], [152, -64, 'green'], [160, -67, 'green'], [168, -64, 'yellow'],
+  [-89, -39, 'green'], [-94, -42, 'yellow'], [-101, -40, 'green'], [-88, -47, 'yellow'], [-97, -48, 'green'], [-104, -46, 'dead'],
+  [-123, -33, 'green'], [-126, -47, 'yellow'], [-132, -48, 'green'], [-141, -34, 'yellow'],
+  [-144, -40, 'green'], [-143, -46, 'green'], [-135, -32, 'dead'], [-123, -42, 'yellow'],
+  [56, -59, 'green'], [64, -62, 'yellow'], [72, -58, 'green'], [80, -61, 'green'], [88, -59, 'yellow'],
+  [96, -62, 'green'], [104, -58, 'dead'], [112, -61, 'green'], [120, -59, 'yellow'], [128, -62, 'green'],
+  [136, -58, 'green'], [144, -61, 'yellow'], [152, -59, 'green'], [160, -62, 'green'], [168, -59, 'yellow'],
   [54, -11, 'yellow'], [92, -11, 'green'], [132, -11, 'dead'], [145, 2, 'yellow'], [162, 12, 'green'], [150, 22, 'yellow']
 ].forEach(([tx, tz, type]) => spawnTree(tx, tz, type));
 
-// 9. PROTAGONIST, AMBIENT PEDESTRIANS, ELDERS AT BUS STOP, BUS 3 & STORY FRAGMENTS
-function makePerson(coatHex, hairHex, scale = 1, sit = false, longHair = false) {
+// 9. PROTAGONIST, AMBIENT PEDESTRIANS, WAITING PARENTS, BACKPACK STUDENTS & 9 STORY FRAGMENTS
+function makePerson(coatHex, hairHex, scale = 1, sit = false, longHair = false, backpackHex = null) {
   const g = new THREE.Group(); g.scale.set(scale, scale, scale);
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.95, 0.35), new THREE.MeshLambertMaterial({ color: coatHex }));
   body.position.y = sit ? 0.95 : 1.2;
@@ -574,6 +646,12 @@ function makePerson(coatHex, hairHex, scale = 1, sit = false, longHair = false) 
     const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.72, 0.16), hairMat);
     backHair.position.set(0, sit ? 1.48 : 1.72, -0.15);
     g.add(backHair);
+  }
+
+  if (backpackHex !== null) {
+    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.56, 0.24), new THREE.MeshLambertMaterial({ color: backpackHex }));
+    pack.position.set(0, sit ? 0.98 : 1.22, -0.28);
+    g.add(pack);
   }
 
   scene.add(g);
@@ -615,7 +693,11 @@ function attachSpeechBubble(personGroup, text, width = 4.6, yPos = 2.65) {
 const standingPedestrians = [
   { x: -79.2, z: -24.2, rot: 0, coat: 0x2e5e4e, hair: 0x3e2723 },
   { x: -101.5, z: -12.2, rot: Math.PI, coat: 0x8e3b46, hair: 0xd4b468 },
-  { x: 35.0, z: -12.8, rot: -Math.PI / 2, coat: 0xc49a3a, hair: 0x1b1b1b, msg: '"Welcome to Daugavgrīva!"' }
+  { x: 35.0, z: -12.8, rot: -Math.PI / 2, coat: 0xc49a3a, hair: 0x1b1b1b, msg: '"Welcome to Daugavgrīva!"' },
+  { x: -11.5, z: -24.8, rot: Math.PI, coat: 0x3b596a, hair: 0x2c221e },
+  { x: -9.8, z: -26.5, rot: Math.PI * 0.9, coat: 0x8d5b4c, hair: 0xd4b468 },
+  { x: -1.8, z: -24.6, rot: Math.PI, coat: 0x4f6d5a, hair: 0x1b1b1b },
+  { x: 0.4, z: -27.2, rot: -Math.PI * 0.85, coat: 0x6b5b7b, hair: 0x4e342e }
 ];
 standingPedestrians.forEach(p => {
   const m = makePerson(p.coat, p.hair);
@@ -664,14 +746,23 @@ function makeBus() {
 const busEastbound = makeBus();
 const busWestbound = makeBus(); busWestbound.rotation.y = Math.PI;
 
-function addTarget(id, mesh, x, z, r, cat, title, pages, photo = null, cap = '', topics = null) {
+function addTarget(id, mesh, x, z, r, cat, title, pages, photos = null, cap = '', topics = null) {
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.55, 0.85, 20),
     new THREE.MeshBasicMaterial({ color: 0x80cbc4, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
   );
   ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.16, z);
   scene.add(ring);
-  interactables.push({ id, mesh, pos: new THREE.Vector3(x, 1, z), rSq: r * r, cat, title, pages, photo, cap, topics, ring });
+
+  // Normalize single string photo or array of { url, cap } objects into a unified photo list
+  let photoList = [];
+  if (Array.isArray(photos)) {
+    photoList = photos;
+  } else if (typeof photos === 'string' && photos.length > 0) {
+    photoList = [{ url: photos, cap }];
+  }
+
+  interactables.push({ id, mesh, pos: new THREE.Vector3(x, 1, z), rSq: r * r, cat, title, pages, photoList, topics, ring });
 }
 
 // 1. Daugavgrīva History Archive
@@ -726,7 +817,7 @@ addTarget('frag-woodhouse', colorfulAptMesh, 114, -10, 6.5, 'ARCHITECTURE · RES
 addTarget('frag-villa', villaTargetMesh, 106, -23.5, 6.2, 'NEIGHBOURHOOD CONTRAST · VILLA DISTRICT', 'Villa District', [
   'Low-Rise Houses Across Parādes iela\nDirectly across from the high-rise Soviet apartment blocks stands a quiet district of detached single-family villas enclosed by white picket and timber fences.',
   'Contrasting Urban Scales\nCombining pitched-roof masonry homes, timber cottages, and small private gardens, this low-density enclave highlights Daugavgrīva’s shift from older individual housing to collective prefabricated blocks.'
-], './photos/redvilla.jpg', 'Detached Villa Opposite the Apartment Blocks');
+], './photos/redvila.jpg', 'Detached Villa Opposite the Apartment Blocks');
 
 // 4. Abandoned Kindergarten
 addTarget('frag-abandoned', abandonedMesh, 18, -11.5, 5.5, 'URBAN MEMORY · ZVIŅU IELA STOP', 'Abandoned Kindergarten', [
@@ -734,11 +825,15 @@ addTarget('frag-abandoned', abandonedMesh, 18, -11.5, 5.5, 'URBAN MEMORY · ZVI�
   'Set back behind the yard stands the white former kindergarten building—a quiet remnant of Soviet-era neighborhood infrastructure.'
 ], './photos/kindergarten.jpg', 'Abandoned Kindergarten & Sandy Yard');
 
-// 5. Old Ladies on the Stadium
+// 5. Old Ladies on the Stadium (2 Clickable Photos!)
 const gmas = new THREE.Group();
 const g1 = makePerson(0x546e7a, 0xeceff1); g1.position.x = -0.5;
 const g2 = makePerson(0x795548, 0xb0bec5); g2.position.x = 0.5;
 gmas.add(g1, g2); scene.add(gmas);
+const stadPhotos = [
+  { url: './photos/stadium.jpg', cap: 'Daugavgrīva Stadium Track (1/2 — Click to switch)' },
+  { url: './photos/story1.jpg', cap: 'Rīgas Futbola Skolas Sporta Bāze Entrance (2/2 — Click to switch)' }
+];
 const stadTarget = {
   id: 'frag-stadium', mesh: gmas, pos: new THREE.Vector3(-54, 1, -25), rSq: 25,
   cat: 'RESIDENT DIALOGUE · STADIUM', title: 'Old Ladies on the Stadium',
@@ -746,9 +841,9 @@ const stadTarget = {
     '"Inside the high green ball-stop netting right past the Zviņu iela bus shelter, this running track doubles as our daily walking loop."',
     '"In the mornings and evenings, you see both young football players and older neighbors sharing the same red track."'
   ],
-  photo: './photos/stadiumtrack.jpg', cap: 'Daugavgrīva Stadium Track', ring: null
+  photoList: stadPhotos, ring: null
 };
-addTarget(stadTarget.id, gmas, -54, -25, 5.0, stadTarget.cat, stadTarget.title, stadTarget.pages, stadTarget.photo, stadTarget.cap);
+addTarget(stadTarget.id, gmas, -54, -25, 5.0, stadTarget.cat, stadTarget.title, stadTarget.pages, stadPhotos);
 stadTarget.ring = interactables[interactables.length - 1].ring;
 
 // 6. Medicīnas Centrs
@@ -757,43 +852,50 @@ addTarget('frag-clinic', clinicMesh, -38, -1, 6.2, 'HEALTHCARE · RECESSED COURT
   'Residents from surrounding blocks rely on its local pharmacy and daily family medicine services without traveling into central Riga.'
 ], './photos/clinic.jpg', 'Medicīnas Centrs');
 
-// 7. Two Ladies at Mego
+// 7. Two Ladies at Mego (2 Clickable Photos!)
 const w1 = makePerson(0x37474f, 0x1b1614, 1, false, true); w1.position.set(-88.5, 0, -23.2);
 const w2 = makePerson(0x5c6bc0, 0xe6c35c, 1, false, true); w2.position.set(-90.0, 0, -23.2);
 addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Two Ladies at Mego', [
   '"Directly across from Maxima X, this corner outside Mego is where we always bump into neighbors after picking up groceries."',
   '"Right next to us is the Omniva parcel locker and the sheltered Zviņu iela bus stop—everything in the neighborhood passes through here."'
-], './photos/mego.jpg', 'Mego & Omniva on Parādes iela');
+], [
+  { url: './photos/mego.jpg', cap: 'Mego & Omniva on Parādes iela (1/2 — Click to switch)' },
+  { url: './photos/story2.jpg', cap: 'Parādes iela Crossing Outside Mego (2/2 — Click to switch)' }
+]);
 
-// 8. Old Lady at the West Playground
-const grandma = makePerson(0x6a3d7a, 0xcfd8dc, 1, true); grandma.position.set(-136.7, 0.1, -45); grandma.rotation.y = Math.PI / 2;
-addTarget('frag-park', grandma, -135.5, -45, 5.2, 'RESIDENT DIALOGUE · WEST PARK', 'Old Lady at the West Playground', [
+// 8. Old Lady at the West Park & Playground (2 Clickable Photos!)
+const grandma = makePerson(0x6a3d7a, 0xcfd8dc, 1, true); grandma.position.set(-136.7, 0.1, -39); grandma.rotation.y = Math.PI / 2;
+addTarget('frag-park', grandma, -135.5, -39, 5.2, 'RESIDENT DIALOGUE · WEST PARK', 'Old Lady at the West Park & Playground', [
   '"Tucked to the left of Mego under the trees, this green park and playground give children a safe place away from the main bus road."',
   '"Behind the park toward Slimnīcas iela stand the brown apartment blocks where many of our longtime families live."'
-], './photos/playground.jpg', 'Playground West of Mego');
+], [
+  { url: './photos/playground.jpg', cap: 'Green Park West of Mego (1/2 — Click to switch)' },
+  { url: './photos/story3.jpg', cap: 'Playground Bars & Benches Under the Trees (2/2 — Click to switch)' }
+]);
 
-// 9. After-School Kids
+// 9. After-School Kids Wearing Backpacks
 const kids = new THREE.Group();
-const k1 = makePerson(0x2e5b88, 0x3e2723, 0.72); k1.position.x = -0.45;
-const k2 = makePerson(0xad536a, 0xc9a85c, 0.70); k2.position.x = 0.45;
+const k1 = makePerson(0x2e5b88, 0x3e2723, 0.72, false, false, 0xd9534f); k1.position.x = -0.55;
+const k2 = makePerson(0xad536a, 0xc9a85c, 0.70, false, true, 0x3b7a57); k2.position.x = 0.55;
 const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeTextTex('"I really want ice cream..."', 'rgba(245,248,250,0.92)', '#1c252c', 512, 96, 30), transparent: true }));
 bubble.scale.set(4.2, 0.8, 1); bubble.position.y = 2.1;
 kids.add(k1, k2, bubble); scene.add(kids);
 const kidsTarget = {
-  id: 'frag-kids', mesh: kids, pos: new THREE.Vector3(-6, 1, -24), rSq: 25,
+  id: 'frag-kids', mesh: kids, pos: new THREE.Vector3(-6, 1, -26), rSq: 26,
   cat: 'AFTER-SCHOOL · RĪGAS DAUGAVGRĪVAS SCHOOL', title: 'After-School Kids',
   pages: [
-    '"We just finished classes at Rīgas Daugavgrīvas pamatskola and were counting coins for ice cream!"',
-    '"Sometimes we go to Mego, sometimes Maxima across the street—depending on which one has our favorite cones."'
+    '"We just walked down the school entrance steps with our backpacks—our parents are waiting out in the forecourt!"',
+    '"After class we love grabbing ice cream across at Maxima or Mego, or playing across Slimnīcas iela by the kindergarten yard."'
   ],
-  photo: './photos/road.jpg', cap: 'Rīgas Daugavgrīvas School', ring: null
+  photoList: [{ url: './photos/road.jpg', cap: 'Rīgas Daugavgrīvas School' }], ring: null
 };
-addTarget(kidsTarget.id, kids, -6, -24, 5.0, kidsTarget.cat, kidsTarget.title, kidsTarget.pages, kidsTarget.photo, kidsTarget.cap);
+addTarget(kidsTarget.id, kids, -6, -26, 5.1, kidsTarget.cat, kidsTarget.title, kidsTarget.pages, kidsTarget.photoList);
 kidsTarget.ring = interactables[interactables.length - 1].ring;
 
-// 10. INPUT (DESKTOP + FULL MOBILE TOUCH & MULTI-PAGE / TOPIC DIALOGUE), MODALS & ANIMATION LOOP
+// 10. INPUT (DESKTOP + FULL MOBILE TOUCH & MULTI-PAGE / MULTI-PHOTO DIALOGUE), MODALS & ANIMATION LOOP
 const keys = {};
-let isModalOpen = false, nearest = null, activeItem = null, currentPage = 0, currentPhoto = null;
+let isModalOpen = false, nearest = null, activeItem = null, currentPage = 0;
+let currentPhotoList = [], currentPhotoIdx = 0;
 let activePages = [];
 let camYaw = 1.35, camPitch = 0.36, dragging = false, px = 0, py = 0, vy = 0, grounded = true;
 let joyX = 0, joyY = 0, lookTouchId = null, joyTouchId = null, tapStartX = 0, tapStartY = 0, tapStartTime = 0;
@@ -919,6 +1021,48 @@ if (isMobileOrTouch) {
   renderer.domElement.addEventListener('touchcancel', endLook);
 }
 
+function updatePhotoDisplay() {
+  const pCol = document.getElementById('story-photo-col');
+  const vBtn = document.getElementById('view-photo-btn');
+  const thumb = document.getElementById('story-photo-thumb');
+  const lbImg = document.getElementById('lightbox-img');
+  const lbCap = document.getElementById('lightbox-caption');
+
+  if (!currentPhotoList || currentPhotoList.length === 0) {
+    if (pCol) pCol.style.display = 'none';
+    if (vBtn) vBtn.style.display = 'none';
+    return;
+  }
+
+  const activePhoto = currentPhotoList[currentPhotoIdx % currentPhotoList.length];
+  if (thumb) {
+    thumb.src = activePhoto.url;
+    thumb.style.cursor = currentPhotoList.length > 1 ? 'pointer' : 'default';
+    thumb.title = currentPhotoList.length > 1 ? 'Click to switch photo' : '';
+  }
+  if (pCol) pCol.style.display = 'flex';
+  if (vBtn) {
+    vBtn.style.display = 'inline-block';
+    vBtn.textContent = currentPhotoList.length > 1
+      ? `Photo (${currentPhotoIdx + 1}/${currentPhotoList.length})`
+      : 'View Photo';
+  }
+  if (lbImg) {
+    lbImg.src = activePhoto.url;
+    lbImg.style.cursor = currentPhotoList.length > 1 ? 'pointer' : 'default';
+  }
+  if (lbCap) {
+    lbCap.textContent = activePhoto.cap || '';
+  }
+}
+
+function cyclePhoto() {
+  if (!currentPhotoList || currentPhotoList.length <= 1) return;
+  currentPhotoIdx = (currentPhotoIdx + 1) % currentPhotoList.length;
+  updatePhotoDisplay();
+  playBeep(660, 0.1);
+}
+
 function showTopicMenu(item) {
   activePages = [];
   const topicsEl = document.getElementById('story-topics');
@@ -991,21 +1135,11 @@ function openModal(item) {
   isModalOpen = true;
   activeItem = item;
   currentPage = 0;
+  currentPhotoList = item.photoList || [];
+  currentPhotoIdx = 0;
 
   document.getElementById('story-category').textContent = item.cat;
-
-  const pCol = document.getElementById('story-photo-col');
-  const vBtn = document.getElementById('view-photo-btn');
-  if (item.photo && pCol) {
-    currentPhoto = { url: item.photo, cap: item.cap };
-    document.getElementById('story-photo-thumb').src = item.photo;
-    pCol.style.display = 'flex';
-    if (vBtn) vBtn.style.display = 'inline-block';
-  } else {
-    currentPhoto = null;
-    if (pCol) pCol.style.display = 'none';
-    if (vBtn) vBtn.style.display = 'none';
-  }
+  updatePhotoDisplay();
 
   const topicsEl = document.getElementById('story-topics');
   const wrapEl = document.getElementById('story-content-wrap');
@@ -1089,16 +1223,19 @@ bindTap('next-story-btn', advanceOrCloseModal);
 bindTap('close-story-btn', closeModal);
 bindTap('continue-btn', () => { document.getElementById('completion-banner').style.display = 'none'; });
 bindTap('start-btn', () => { document.getElementById('intro-screen').style.display = 'none'; initAudio(); });
+
+// Click thumbnail to switch photo directly; click button to open Lightbox; click Lightbox image to switch photo
+bindTap('story-photo-thumb', cyclePhoto);
+bindTap('lightbox-img', cyclePhoto);
 bindTap('view-photo-btn', () => {
-  if (!currentPhoto) return;
-  document.getElementById('lightbox-img').src = currentPhoto.url;
-  document.getElementById('lightbox-caption').textContent = currentPhoto.cap;
+  if (!currentPhotoList || currentPhotoList.length === 0) return;
+  updatePhotoDisplay();
   document.getElementById('photo-lightbox').style.display = 'flex';
 });
 bindTap('close-lightbox-btn', () => { document.getElementById('photo-lightbox').style.display = 'none'; });
 
 function hitWall(nx, nz) {
-  if (nx < -152 || nx > 195 || nz < -70 || nz > 42) return true;
+  if (nx < -152 || nx > 195 || nz < -92 || nz > 42) return true;
   return colliders.some(b => nx > b.minX && nx < b.maxX && nz > b.minZ && nz < b.maxZ);
 }
 
@@ -1108,7 +1245,6 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.getElapsedTime();
 
-  // Subtle breathing pulse on uncollected ground rings
   const pulseScale = 1 + Math.sin(t * 3.2) * 0.12;
   const pulseOpacity = 0.68 + Math.sin(t * 3.2) * 0.22;
   for (const item of interactables) {
@@ -1127,7 +1263,6 @@ function animate() {
   const wc = (t + 30) % 60;
   busWestbound.position.set(wc < 3.5 ? -81 : 195 - ((wc - 3.5) / 56.5) * 340, 0, -20.2);
 
-  // Ambient Walkers pacing along sidewalks with stride animation
   walkers.forEach(w => {
     const s = Math.sin(t * w.speed + w.phase);
     const c = Math.cos(t * w.speed + w.phase);
@@ -1145,15 +1280,17 @@ function animate() {
     stadTarget.pos.set(gmas.position.x, 1, gmas.position.z);
     stadTarget.ring.position.set(gmas.position.x, 0.18, gmas.position.z);
 
-    if (player.position.distanceToSquared(kids.position) > 20) {
-      const kx = -14 + ((Math.sin(t * 0.25) + 1) / 2) * 16;
-      const kc = Math.cos(t * 0.25);
-      kids.position.set(kx, 0, -24);
-      kids.rotation.y = kc >= 0 ? Math.PI / 2 : -Math.PI / 2;
-      animatePersonStride(k1, t * 8.0, Math.abs(kc) > 0.08);
-      animatePersonStride(k2, t * 8.0 + 1.2, Math.abs(kc) > 0.08);
-      kidsTarget.pos.set(kx, 1, -24);
-      kidsTarget.ring.position.set(kx, 0.16, -24);
+    if (player.position.distanceToSquared(kids.position) > 22) {
+      const cycle = (t * 0.16) % 1;
+      const kz = -31.5 + cycle * 7.5;
+      const ky = Math.max(0, (1 - cycle / 0.2) * 0.36);
+      const kx = -6 + Math.sin(cycle * Math.PI * 2) * 0.8;
+      kids.position.set(kx, ky, kz);
+      kids.rotation.y = 0;
+      animatePersonStride(k1, t * 7.5, true);
+      animatePersonStride(k2, t * 7.5 + 1.3, true);
+      kidsTarget.pos.set(kx, 1, kz);
+      kidsTarget.ring.position.set(kx, 0.16, kz);
     } else {
       animatePersonStride(k1, 0, false);
       animatePersonStride(k2, 0, false);
