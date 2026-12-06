@@ -726,7 +726,7 @@ addTarget('frag-woodhouse', colorfulAptMesh, 114, -10, 6.5, 'ARCHITECTURE · RES
 addTarget('frag-villa', villaTargetMesh, 106, -23.5, 6.2, 'NEIGHBOURHOOD CONTRAST · VILLA DISTRICT', 'Villa District', [
   'Low-Rise Houses Across Parādes iela\nDirectly across from the high-rise Soviet apartment blocks stands a quiet district of detached single-family villas enclosed by white picket and timber fences.',
   'Contrasting Urban Scales\nCombining pitched-roof masonry homes, timber cottages, and small private gardens, this low-density enclave highlights Daugavgrīva’s shift from older individual housing to collective prefabricated blocks.'
-], './photos/redvila.jpg', 'Detached Villa Opposite the Apartment Blocks');
+], './photos/redvilla.jpg', 'Detached Villa Opposite the Apartment Blocks');
 
 // 4. Abandoned Kindergarten
 addTarget('frag-abandoned', abandonedMesh, 18, -11.5, 5.5, 'URBAN MEMORY · ZVIŅU IELA STOP', 'Abandoned Kindergarten', [
