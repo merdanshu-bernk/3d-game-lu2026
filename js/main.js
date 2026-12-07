@@ -1001,7 +1001,7 @@ addNode({
       ]
     },
     {
-      label: '5. Present-Day Features & Sources',
+      label: '5. Present-Day Features',
       pages: [
         '• The partly ruined fortress retains ramparts and surviving buildings.\n• Guided tours and occasional cultural events give the former military site new uses.\n• Nearby protected coastal habitats within Piejūra Nature Park support rare plants and birds.',
         'Sources:\n[1] Nacionālā enciklopēdija — Daugavgrīva (enciklopedija.lv)\n[2] Apkaimes — Daugavgrīva Vēsture (apkaimes.lv)\n[3] LiveRiga — Daugavgrīva Fortress (liveriga.com)'
