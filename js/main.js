@@ -1397,7 +1397,7 @@ function renderStoryPage() {
     speakerEl.textContent = pageData.speaker;
     const lineEl = document.createElement('div');
     lineEl.style.cssText = 'font-size:1.0rem;line-height:1.65;';
-    lineEl.textContent = isResident ? `“${pageData.line}”` : pageData.line;
+    lineEl.textContent = pageData.line;
     turnBox.append(speakerEl, lineEl);
     bodyEl.appendChild(turnBox);
   } else if (typeof pageData === 'object' && pageData !== null && ('heading' in pageData)) {
