@@ -681,7 +681,7 @@ player.rotation.y = -Math.PI / 2;
 function attachSpeechBubble(personGroup, text, width = 4.6, yPos = 2.65) {
   const spr = new THREE.Sprite(
     new THREE.SpriteMaterial({
-      map: makeTextTex(text, 'rgba(245,248,250,0.92)', '#1c252c', 640, 96, 26),
+      map: makeTextTex(text, 'rgba(245,248,250,0.92)', '#1c252c', 680, 96, 26),
       transparent: true
     })
   );
@@ -708,8 +708,13 @@ standingPedestrians.forEach(p => {
 const kids = new THREE.Group();
 const k1 = makePerson(0x2e5b88, 0x3e2723, 0.72, false, false, 0xd9534f); k1.position.x = -0.55;
 const k2 = makePerson(0xad536a, 0xc9a85c, 0.70, false, true, 0x3b7a57); k2.position.x = 0.55;
-const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeTextTex('"After class we run to Maxima!"', 'rgba(245,248,250,0.92)', '#1c252c', 560, 96, 28), transparent: true }));
-bubble.scale.set(4.5, 0.75, 1); bubble.position.y = 2.1;
+const bubble = new THREE.Sprite(
+  new THREE.SpriteMaterial({
+    map: makeTextTex('"I really wanna some ice cream later"', 'rgba(245,248,250,0.92)', '#1c252c', 680, 96, 26),
+    transparent: true
+  })
+);
+bubble.scale.set(5.2, 0.75, 1); bubble.position.y = 2.1;
 kids.add(k1, k2, bubble); scene.add(kids);
 
 const walkers = [
@@ -745,9 +750,10 @@ const busWestbound = makeBus(); busWestbound.rotation.y = Math.PI;
 
 /**
  * Helper to register both Story Fragments (group: 'story') and Landmarks (group: 'landmark')
- * Pages can be either plain strings or structured objects:
- * - Dialogue turn: { q: '...', a: '...' }
+ * Pages can be:
+ * - Single-speaker turn: { speaker: 'Player' | 'Resident', line: '...' }
  * - Rich block: { heading: '...', text: '...', inlinePhoto: '...', inlineCap: '...' }
+ * - Plain string
  */
 function addNode({ id, group, mesh, x, z, r, cat, title, pages, photo = null, cap = '', topics = null }) {
   const ringColor = group === 'story' ? 0xffd54f : 0x80cbc4;
@@ -778,10 +784,10 @@ function addNode({ id, group, mesh, x, z, r, cat, title, pages, photo = null, ca
 }
 
 // =========================================================================
-// GROUP A: 6 NPC STORY FRAGMENTS (NO PHOTOS, 2-PAGE Q&A DIALOGUE)
+// GROUP A: 6 NPC STORY FRAGMENTS (NO PHOTOS, 1 SPEAKER PER PAGE = 4 PAGES)
 // =========================================================================
 
-// Story Fragment 1 — Abandoned Kindergarten (Elder woman by the kindergarten fence near Zviņu iela stop)
+// Story Fragment 1 — Abandoned Kindergarten
 const npcStory1 = makePerson(0x6d4c41, 0xeceff1, 1, false, true);
 npcStory1.position.set(22.2, 0, -13.4);
 npcStory1.rotation.y = Math.PI;
@@ -795,14 +801,10 @@ addNode({
   cat: 'STORY FRAGMENT 1 / 6 · RESIDENT DIALOGUE',
   title: 'Abandoned Kindergarten',
   pages: [
-    {
-      q: 'Why was this kindergarten closed?',
-      a: 'There are simply fewer children now. This used to be a special kindergarten for speech therapy. My own children went here when they were little, my daughter later worked here, and my granddaughter also attended this school.'
-    },
-    {
-      q: 'What do you think of its closure?',
-      a: 'It’s really sad. As you can see, the building is still in good condition, yet it has been left unused. It feels like a great loss for the neighbourhood.'
-    }
+    { speaker: 'Player', line: 'Why was this kindergarten closed?' },
+    { speaker: 'Resident', line: 'There are simply fewer children now. This used to be a special kindergarten for speech therapy. My own children went here when they were little, my daughter later worked here, and my granddaughter also attended this school.' },
+    { speaker: 'Player', line: 'What do you think of its closure?' },
+    { speaker: 'Resident', line: 'It’s really sad. As you can see, the building is still in good condition, yet it has been left unused. It feels like a great loss for the neighbourhood.' }
   ]
 });
 
@@ -820,18 +822,14 @@ addNode({
   cat: 'STORY FRAGMENT 2 / 6 · RESIDENT DIALOGUE',
   title: 'Medical Services',
   pages: [
-    {
-      q: 'Is it easy to see a doctor here?',
-      a: 'Yes, it’s quite convenient. There is a pharmacy on the ground floor, and general practitioners are on the second floor.'
-    },
-    {
-      q: 'What about larger hospitals?',
-      a: 'For more specialised care, we have to go to Bolderāja, where there is a larger clinic.'
-    }
+    { speaker: 'Player', line: 'Is it easy to see a doctor here?' },
+    { speaker: 'Resident', line: 'Yes, it’s quite convenient. There is a pharmacy on the ground floor, and general practitioners are on the second floor.' },
+    { speaker: 'Player', line: 'What about larger hospitals?' },
+    { speaker: 'Resident', line: 'For more specialised care, we have to go to Bolderāja, where there is a larger clinic.' }
   ]
 });
 
-// Story Fragment 3 — A Neighbourhood We Love (Older female resident near the stadium walking loop)
+// Story Fragment 3 — A Neighbourhood We Love
 const gmas = new THREE.Group();
 const g1 = makePerson(0x546e7a, 0xeceff1, 1, false, true); g1.position.x = -0.45;
 const g2 = makePerson(0x795548, 0xcfd8dc, 1, false, false); g2.position.x = 0.45;
@@ -847,18 +845,14 @@ const stadStoryNode = addNode({
   cat: 'STORY FRAGMENT 3 / 6 · RESIDENT DIALOGUE',
   title: 'A Neighbourhood We Love',
   pages: [
-    {
-      q: 'How long have you lived in Daugavgrīva, and how do you feel about living here?',
-      a: 'I’ve lived here since 1968. It’s a very good neighbourhood—everyone here loves it. The sea is close, and we often go there for walks.'
-    },
-    {
-      q: 'Do people from other parts of Riga come here?',
-      a: 'Yes, especially in summer. Many people come from the city centre to walk along the new promenade.'
-    }
+    { speaker: 'Player', line: 'How long have you lived in Daugavgrīva, and how do you feel about living here?' },
+    { speaker: 'Resident', line: 'I’ve lived here since 1968. It’s a very good neighbourhood—everyone here loves it. The sea is close, and we often go there for walks.' },
+    { speaker: 'Player', line: 'Do people from other parts of Riga come here?' },
+    { speaker: 'Resident', line: 'Yes, especially in summer. Many people come from the city centre to walk along the new promenade.' }
   ]
 });
 
-// Story Fragment 4 — A Neighbourhood Within a Neighbourhood (Elder woman at Mego & Omniva corner)
+// Story Fragment 4 — A Neighbourhood Within a Neighbourhood
 const w1 = makePerson(0x37474f, 0x1b1614, 1, false, true); w1.position.set(-88.5, 0, -23.2);
 const w2 = makePerson(0x5c6bc0, 0xe6c35c, 1, false, true); w2.position.set(-90.0, 0, -23.2);
 addNode({
@@ -871,18 +865,14 @@ addNode({
   cat: 'STORY FRAGMENT 4 / 6 · RESIDENT DIALOGUE',
   title: 'Neighbourhood Within a Neighbourhood',
   pages: [
-    {
-      q: 'What is everyday life like here?',
-      a: 'I’ve lived here for 48 years. We have everything we need right here—shops, services, and friendly neighbours. When I went to central Riga on a Sunday, the streets were completely empty. Here, you always see people walking around.'
-    },
-    {
-      q: 'Would you consider moving to the city centre?',
-      a: 'Not at all. Life here is lively and comfortable, so there’s no reason to leave.'
-    }
+    { speaker: 'Player', line: 'What is everyday life like here?' },
+    { speaker: 'Resident', line: 'I’ve lived here for 48 years. We have everything we need right here—shops, services, and friendly neighbours. When I went to central Riga on a Sunday, the streets were completely empty. Here, you always see people walking around.' },
+    { speaker: 'Player', line: 'Would you consider moving to the city centre?' },
+    { speaker: 'Resident', line: 'Not at all. Life here is lively and comfortable, so there’s no reason to leave.' }
   ]
 });
 
-// Story Fragment 5 — Memories of the Naval Base (Senior resident near the Soviet apartment blocks)
+// Story Fragment 5 — Memories of the Naval Base
 const npcStory5 = makePerson(0x455a64, 0xeceff1, 1, false, false);
 npcStory5.position.set(66.0, 0, -13.2);
 npcStory5.rotation.y = Math.PI;
@@ -896,18 +886,14 @@ addNode({
   cat: 'STORY FRAGMENT 5 / 6 · RESIDENT DIALOGUE',
   title: 'Memories of the Naval Base',
   pages: [
-    {
-      q: 'What was this area like during the Soviet period?',
-      a: 'It was a naval base, and there was a checkpoint at the old bridge.'
-    },
-    {
-      q: 'What do you remember most from that time?',
-      a: 'Many girls used to come here from central Riga for dances, hoping to meet sailors.'
-    }
+    { speaker: 'Player', line: 'What was this area like during the Soviet period?' },
+    { speaker: 'Resident', line: 'It was a naval base, and there was a checkpoint at the old bridge.' },
+    { speaker: 'Player', line: 'What do you remember most from that time?' },
+    { speaker: 'Resident', line: 'Many girls used to come here from central Riga for dances, hoping to meet sailors.' }
   ]
 });
 
-// Story Fragment 6 — Changing Street Names (Long-term resident seated in the West Park & Playground)
+// Story Fragment 6 — Changing Street Names
 const grandma = makePerson(0x6a3d7a, 0xcfd8dc, 1, true, true);
 grandma.position.set(-136.7, 0.1, -39);
 grandma.rotation.y = Math.PI / 2;
@@ -921,14 +907,10 @@ addNode({
   cat: 'STORY FRAGMENT 6 / 6 · RESIDENT DIALOGUE',
   title: 'Changing Street Names',
   pages: [
-    {
-      q: 'How do you feel about the renaming of streets named after Russian writers?',
-      a: 'What can we really do about it? Nobody asked us anyway.'
-    },
-    {
-      q: 'Did it affect your daily life?',
-      a: 'Not really. Even if the name changes, people still call it Gogoļa Street in everyday life.'
-    }
+    { speaker: 'Player', line: 'How do you feel about the renaming of streets named after Russian writers?' },
+    { speaker: 'Resident', line: 'What can we really do about it? Nobody asked us anyway.' },
+    { speaker: 'Player', line: 'Did it affect your daily life?' },
+    { speaker: 'Resident', line: 'Not really. Even if the name changes, people still call it Gogoļa Street in everyday life.' }
   ]
 });
 
@@ -984,7 +966,7 @@ addNode({
   ]
 });
 
-// Landmark 3 — Daugavgrīva History Archive & Local Memory Sketches (NO SIDE THUMBNAIL; 6th Topic holds story1~3.jpg)
+// Landmark 3 — Daugavgrīva History Archive & Local Memory Sketches
 addNode({
   id: 'lm-board',
   group: 'landmark',
@@ -1082,7 +1064,7 @@ addNode({
   ]
 });
 
-// Landmark 5 — Villa District
+// Landmark 5 — Villa District (with automatic filename/extension fallback for redvila.jpg)
 addNode({
   id: 'lm-villa',
   group: 'landmark',
@@ -1130,7 +1112,7 @@ addNode({
   ]
 });
 
-// 10. HUD TABS, INPUT, MODALS & ANIMATION LOOP
+// 10. HUD TABS, SMART IMAGE LOADER, INPUT, MODALS & ANIMATION LOOP
 const keys = {};
 let isModalOpen = false, nearest = null, activeItem = null, currentPage = 0;
 let currentPhotoUrl = '', currentPhotoCap = '';
@@ -1140,6 +1122,36 @@ let joyX = 0, joyY = 0, lookTouchId = null, joyTouchId = null, tapStartX = 0, ta
 let walkCycle = 0;
 const collectedStories = new Set();
 const collectedLandmarks = new Set();
+
+// Smart photo loader: automatically retries common spelling/extension variants (e.g. redvila vs redvilla, .JPG, .png)
+function setSmartImageSrc(imgEl, primaryUrl, onResolved = null) {
+  if (!imgEl || !primaryUrl) return;
+  const base = primaryUrl.replace(/\.[^/.]+$/, '');
+  const altBase = base.includes('redvila')
+    ? base.replace('redvila', 'redvilla')
+    : (base.includes('redvilla') ? base.replace('redvilla', 'redvila') : null);
+
+  const candidates = [primaryUrl, `${base}.JPG`, `${base}.jpeg`, `${base}.png`, `${base}.PNG`];
+  if (altBase) {
+    candidates.push(`${altBase}.jpg`, `${altBase}.JPG`, `${altBase}.jpeg`, `${altBase}.png`);
+  }
+  const uniqueList = [...new Set(candidates)];
+  let idx = 0;
+
+  imgEl.onerror = () => {
+    idx++;
+    if (idx < uniqueList.length) {
+      imgEl.src = uniqueList[idx];
+    } else {
+      imgEl.onerror = null;
+      imgEl.alt = `Image not found: ${primaryUrl}`;
+    }
+  };
+  imgEl.onload = () => {
+    if (onResolved) onResolved(imgEl.src);
+  };
+  imgEl.src = uniqueList[0];
+}
 
 // Dual-Tab HUD Switching (Single Click)
 let currentHudTab = 'stories';
@@ -1333,7 +1345,7 @@ function openLightbox(url, cap) {
   const lb = document.getElementById('photo-lightbox');
   const lbImg = document.getElementById('lightbox-img');
   const lbCap = document.getElementById('lightbox-caption');
-  if (lbImg) lbImg.src = url;
+  setSmartImageSrc(lbImg, url);
   if (lbCap) lbCap.textContent = cap || '';
   if (lb) lb.style.display = 'flex';
 }
@@ -1384,27 +1396,19 @@ function renderStoryPage() {
   bodyEl.innerHTML = '';
   if (inlineWrap) inlineWrap.style.display = 'none';
 
-  if (typeof pageData === 'object' && pageData !== null && ('q' in pageData)) {
-    // 2-Page Q&A Dialogue Format for Story Fragments
-    const qBox = document.createElement('div');
-    qBox.className = 'dlg-turn player';
-    const qSpeaker = document.createElement('div');
-    qSpeaker.className = 'dlg-speaker';
-    qSpeaker.textContent = 'Player';
-    const qText = document.createElement('div');
-    qText.textContent = pageData.q;
-    qBox.append(qSpeaker, qText);
-
-    const aBox = document.createElement('div');
-    aBox.className = 'dlg-turn resident';
-    const aSpeaker = document.createElement('div');
-    aSpeaker.className = 'dlg-speaker';
-    aSpeaker.textContent = 'Resident';
-    const aText = document.createElement('div');
-    aText.textContent = `“${pageData.a}”`;
-    aBox.append(aSpeaker, aText);
-
-    bodyEl.append(qBox, aBox);
+  if (typeof pageData === 'object' && pageData !== null && ('speaker' in pageData)) {
+    // 1 Speaker per Page (4 pages total for a 4-line dialogue)
+    const isResident = pageData.speaker === 'Resident';
+    const turnBox = document.createElement('div');
+    turnBox.className = isResident ? 'dlg-turn resident' : 'dlg-turn player';
+    const speakerEl = document.createElement('div');
+    speakerEl.className = 'dlg-speaker';
+    speakerEl.textContent = pageData.speaker;
+    const lineEl = document.createElement('div');
+    lineEl.style.cssText = 'font-size:1.0rem;line-height:1.65;';
+    lineEl.textContent = isResident ? `“${pageData.line}”` : pageData.line;
+    turnBox.append(speakerEl, lineEl);
+    bodyEl.appendChild(turnBox);
   } else if (typeof pageData === 'object' && pageData !== null && ('heading' in pageData)) {
     // Rich Landmark / Sketch Page
     const subEl = document.createElement('div');
@@ -1416,7 +1420,7 @@ function renderStoryPage() {
     bodyEl.append(subEl, mainEl);
 
     if (pageData.inlinePhoto && inlineWrap && inlineImg) {
-      inlineImg.src = pageData.inlinePhoto;
+      setSmartImageSrc(inlineImg, pageData.inlinePhoto);
       inlineImg.onclick = () => openLightbox(pageData.inlinePhoto, pageData.inlineCap || pageData.heading);
       if (inlineCap) inlineCap.textContent = pageData.inlineCap || '';
       inlineWrap.style.display = 'block';
@@ -1448,11 +1452,10 @@ function openModal(item) {
 
   document.getElementById('story-category').textContent = item.cat;
 
-  // Single photo on Landmarks (except Landmark 3), no photo on Story Fragments
   const pCol = document.getElementById('story-photo-col');
   const thumb = document.getElementById('story-photo-thumb');
   if (item.photo && pCol && thumb) {
-    thumb.src = item.photo;
+    setSmartImageSrc(thumb, item.photo, resolvedUrl => { currentPhotoUrl = resolvedUrl; });
     pCol.style.display = 'flex';
   } else if (pCol) {
     pCol.style.display = 'none';
@@ -1479,7 +1482,6 @@ function openModal(item) {
   if (mobBtn) mobBtn.style.display = 'none';
   playBeep(520, 0.2);
 
-  // Track completion separately for Story Fragments (6) and Landmarks (6)
   const targetSet = item.group === 'story' ? collectedStories : collectedLandmarks;
   if (!targetSet.has(item.id)) {
     targetSet.add(item.id);
