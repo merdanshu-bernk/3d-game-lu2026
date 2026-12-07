@@ -3,254 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DAUGAVGRĪVA | Baltic Placemaking Archive</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body {
-      overflow: hidden;
-      background-color: #1c2226;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      color: #e4e8ec;
-      touch-action: manipulation;
-    }
-    canvas { display: block; touch-action: none; }
-
-    /* Intro Overlay */
-    #intro-screen {
-      position: fixed; inset: 0;
-      background: linear-gradient(135deg, rgba(22, 27, 31, 0.25), rgba(38, 45, 50, 0.35));
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      text-align: center; padding: 2rem; z-index: 1000;
-      backdrop-filter: blur(2px);
-    }
-    #intro-screen .tag {
-      font-size: 0.78rem; letter-spacing: 0.25em; text-transform: uppercase;
-      color: #8fa3b0; margin-bottom: 0.75rem;
-    }
-    #intro-screen h1 {
-      font-size: 2.6rem; font-weight: 700; letter-spacing: 0.08em;
-      color: #f0f4f7; margin-bottom: 0.5rem;
-    }
-    #intro-screen .subtitle {
-      font-size: 1rem; color: #b0bec5; max-width: 620px;
-      line-height: 1.6; margin-bottom: 2rem;
-    }
-    #start-btn {
-      padding: 0.9rem 2.4rem; font-size: 1rem; font-weight: 600;
-      letter-spacing: 0.12em; text-transform: uppercase;
-      background: #4a606e; color: #fff; border: 1px solid #78909c;
-      border-radius: 4px; cursor: pointer; transition: all 0.2s ease;
-      touch-action: manipulation;
-    }
-    #start-btn:hover { background: #607d8b; transform: translateY(-1px); }
-
-    /* HUD Top Left */
-    #hud-top-left {
-      position: fixed; top: 20px; left: 20px;
-      background: rgba(20, 25, 29, 0.82); border-left: 3px solid #78909c;
-      padding: 12px 16px; border-radius: 4px; backdrop-filter: blur(4px);
-      pointer-events: none; z-index: 50;
-    }
-    #zone-label { font-size: 0.72rem; letter-spacing: 0.14em; color: #90a4ae; text-transform: uppercase; }
-    #zone-name { font-size: 1.02rem; font-weight: 600; color: #eceff1; margin-top: 2px; }
-    #bus-status { font-size: 0.76rem; color: #80cbc4; margin-top: 4px; }
-
-    /* HUD Top Right Checklist */
-    #quest-panel {
-      position: fixed; top: 20px; right: 20px; width: 255px;
-      background: rgba(20, 25, 29, 0.82); border: 1px solid rgba(120, 144, 156, 0.35);
-      padding: 12px 14px; border-radius: 4px; backdrop-filter: blur(4px);
-      z-index: 50; font-size: 0.78rem;
-    }
-    #quest-header {
-      display: flex; justify-content: space-between; font-weight: 600;
-      color: #cfd8dc; padding-bottom: 6px; margin-bottom: 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    #quest-list { list-style: none; line-height: 1.52; color: #90a4ae; }
-    #quest-list li.collected { color: #80cbc4; text-decoration: line-through; }
-
-    /* Controls Hint Bottom */
-    #controls-hint {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: rgba(20, 25, 29, 0.75); padding: 8px 16px; border-radius: 20px;
-      font-size: 0.76rem; color: #b0bec5; pointer-events: none; z-index: 50;
-    }
-
-    /* Interact Prompt */
-    #interact-prompt {
-      display: none; position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
-      background: rgba(20, 25, 29, 0.9); border: 1px solid #80cbc4;
-      padding: 10px 18px; border-radius: 6px; font-size: 0.9rem; color: #eceff1;
-      z-index: 60; pointer-events: none;
-    }
-    #interact-prompt kbd {
-      background: #37474f; padding: 2px 7px; border-radius: 3px;
-      color: #80cbc4; font-weight: bold; margin-right: 6px;
-    }
-
-    /* Story Modal (Multi-Paragraph Dialogue & Info) */
-    #story-modal {
-      display: none; position: fixed; top: 50%; left: 50%;
-      transform: translate(-50%, -50%); width: 540px; max-width: 90vw;
-      background: rgba(24, 30, 35, 0.96); border: 1px solid #607d8b;
-      padding: 24px 28px; border-radius: 8px; z-index: 200;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
-    }
-    #story-header-row {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
-    }
-    #story-category {
-      font-size: 0.72rem; letter-spacing: 0.16em; color: #80cbc4; text-transform: uppercase;
-    }
-    #story-page-indicator {
-      font-size: 0.75rem; color: #90a4ae; font-weight: 600;
-    }
-    #story-title { font-size: 1.28rem; color: #f0f4f7; margin-bottom: 12px; }
-    #story-content-wrap { display: flex; gap: 16px; align-items: flex-start; min-height: 84px; }
-    #story-body { font-size: 0.94rem; line-height: 1.65; color: #cfd8dc; flex: 1; }
-    #story-photo-col { display: none; flex-direction: column; align-items: center; gap: 8px; }
-    #story-photo-thumb {
-      width: 140px; height: 105px; object-fit: cover;
-      border-radius: 4px; border: 1px solid #546e7a;
-    }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
-    .modal-actions button, #view-photo-btn {
-      padding: 8px 16px; border-radius: 4px; border: 1px solid #607d8b;
-      background: #37474f; color: #eceff1; cursor: pointer; font-size: 0.84rem;
-      touch-action: manipulation;
-    }
-    #next-story-btn { background: #1e6f7a; border-color: #26a69a; color: #fff; font-weight: 600; }
-    #close-story-btn { background: #26a69a; border-color: #26a69a; color: #fff; font-weight: 600; }
-
-    /* Notice Board Topic Menu */
-    #story-topics {
-      display: none; flex-direction: column; gap: 8px; margin-top: 8px; width: 100%;
-    }
-    .topic-btn {
-      text-align: left; padding: 10px 14px; border-radius: 5px;
-      border: 1px solid #546e7a; background: #2b363d; color: #eceff1;
-      font-size: 0.88rem; font-weight: 600; cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-      touch-action: manipulation;
-    }
-    .topic-btn:hover { background: #37474f; border-color: #80cbc4; }
-    #back-topics-btn {
-      display: none; background: #455a64; border-color: #607d8b; color: #eceff1;
-    }
-
-    /* Photo Lightbox */
-    #photo-lightbox {
-      display: none; position: fixed; inset: 0; background: rgba(10, 14, 17, 0.92);
-      flex-direction: column; justify-content: center; align-items: center;
-      z-index: 300; padding: 20px;
-    }
-    #lightbox-img { max-width: 90vw; max-height: 75vh; border-radius: 4px; border: 1px solid #546e7a; }
-    #lightbox-caption { margin-top: 10px; color: #cfd8dc; font-size: 0.9rem; }
-    #close-lightbox-btn {
-      margin-top: 14px; padding: 8px 20px; background: #455a64;
-      color: #fff; border: none; border-radius: 4px; cursor: pointer;
-    }
-
-    /* Completion Banner */
-    #completion-banner {
-      display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      background: rgba(24, 30, 35, 0.96); border: 1px solid #80cbc4;
-      padding: 24px 32px; border-radius: 8px; text-align: center; z-index: 250;
-    }
-    #continue-btn {
-      margin-top: 14px; padding: 8px 20px; background: #26a69a;
-      color: #fff; border: none; border-radius: 4px; cursor: pointer;
-    }
-
-    /* Mobile Responsive Overrides */
-    @media (max-width: 900px) {
-      #intro-screen { padding: 16px; overflow-y: auto; }
-      #intro-screen h1 { font-size: 1.8rem; }
-      #intro-screen .subtitle { font-size: 0.88rem; margin-bottom: 1.2rem; }
-      #hud-top-left { top: 10px; left: 10px; padding: 8px 10px; max-width: 48vw; }
-      #zone-name { font-size: 0.85rem; }
-      #quest-panel { top: 10px; right: 10px; width: 170px; padding: 8px 10px; font-size: 0.66rem; }
-      #controls-hint { display: none; }
-      #story-modal {
-        width: 86vw; max-width: 340px; max-height: 64vh;
-        overflow-y: auto; padding: 14px 16px;
-      }
-      #story-title { font-size: 1rem; margin-bottom: 8px; }
-      #story-content-wrap { flex-direction: column; min-height: 60px; }
-      #story-body { font-size: 0.82rem; line-height: 1.5; }
-      #story-photo-thumb { width: 100%; max-height: 115px; }
-    }
-  </style>
-</head>
-<body>
-  <div id="intro-screen">
-    <div class="tag">Riga · Fieldwork Archive</div>
-    <h1>DAUGAVGRĪVA</h1>
-    <p class="subtitle">Step off Bus 3 at Zviņu iela and walk Parādes iela to explore daily lifes, local memories, and neighborhood voices along DAUGAVGRĪVA area.</p>
-    <button id="start-btn" type="button">Start Exploring</button>
-  </div>
-
-  <div id="hud-top-left">
-    <div id="zone-label">Current Sector</div>
-    <div id="zone-name">Parādes iela · Daugavgrīva</div>
-    <div id="bus-status">Bus 3 Route · Active</div>
-  </div>
-
-  <div id="quest-panel">
-    <div id="quest-header">
-      <span>Story Fragments</span>
-      <span id="quest-count">0 / 9</span>
-    </div>
-    <ul id="quest-list">
-      <li id="frag-board">○ Daugavgrīva History Archive</li>
-      <li id="frag-woodhouse">○ Soviet Apt. Shield Balconies</li>
-      <li id="frag-villa">○ Villa District</li>
-      <li id="frag-abandoned">○ Abandoned Kindergarten</li>
-      <li id="frag-kids">○ After-School Kids</li>
-      <li id="frag-stadium">○ Old Ladies on the Stadium</li>
-      <li id="frag-clinic">○ Medicīnas Centrs</li>
-      <li id="frag-mego">○ Two Ladies at Mego</li>
-      <li id="frag-park">○ Old Lady at the West Playground</li>
-    </ul>
-  </div>
-
-  <div id="controls-hint">WASD Move · Shift Sprint · Space Jump · Drag Look · E Interact / Next</div>
-  <div id="interact-prompt"></div>
-
-  <div id="story-modal">
-    <div id="story-header-row">
-      <div id="story-category"></div>
-      <div id="story-page-indicator">1 / 1</div>
-    </div>
-    <h2 id="story-title"></h2>
-    <div id="story-topics"></div>
-    <div id="story-content-wrap">
-      <p id="story-body" style="white-space: pre-line;"></p>
-      <div id="story-photo-col">
-        <img id="story-photo-thumb" src="" alt="Fieldwork photo" />
-        <button id="view-photo-btn" type="button">Enlarge Photo</button>
-      </div>
-    </div>
-    <div class="modal-actions">
-      <button id="back-topics-btn" type="button">◂ All Topics</button>
-      <button id="next-story-btn" type="button">Next ▸</button>
-      <button id="close-story-btn" type="button">Close</button>
-    </div>
-  </div>
-
-  <div id="photo-lightbox">
-    <img id="lightbox-img" src="" alt="Enlarged fieldwork photo" />
-    <div id="lightbox-caption"></div>
-    <button id="close-lightbox-btn" type="button">Close Photo</button>
-  </div>
-
-  <div id="completion-banner">
-    <h3>All 9 Fieldwork Fragments Collected</h3>
-    <p style="margin-top:8px;font-size:0.9rem;color:#b0bec5;">You have walked the Parādes iela corridor of Daugavgrīva.</p>
-    <button id="continue-btn" type="button">Continue Exploring</button>
-  </div>
-
+  <title>Daugavgrīva — 3D Fieldwork & Urban Memory</title>
+  <link rel="stylesheet" href="./css/style.css" />
   <script type="importmap">
     {
       "imports": {
@@ -258,6 +12,121 @@
       }
     }
   </script>
-  <script type="module" src="./js/main.js?v=4"></script>
+</head>
+<body>
+  <!-- Intro Screen -->
+  <div id="intro-screen">
+    <div class="intro-card">
+      <div class="intro-tag">RĪGA · DAUGAVGRĪVA ETHNOGRAPHIC WALK</div>
+      <h1>Daugavgrīva Fieldwork</h1>
+      <p>Explore the streets, Soviet-era housing blocks, and river-mouth history of Daugavgrīva. Talk with local residents to collect <strong>6 Story Fragments</strong> and inspect <strong>6 Landmarks</strong>.</p>
+      <div class="controls-hint">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+        <span><kbd>Shift</kbd> Run</span>
+        <span><kbd>Space</kbd> Jump</span>
+        <span><kbd>E</kbd> Interact</span>
+        <span>Drag to Look</span>
+      </div>
+      <button type="button" id="start-btn">Enter Daugavgrīva</button>
+    </div>
+  </div>
+
+  <!-- Top-Right Dual-Tab Quest Tracker HUD -->
+  <div id="quest-hud">
+    <div class="hud-tabs">
+      <button type="button" id="tab-stories" class="hud-tab active" data-tab="stories">
+        Story Fragments <span id="story-count">(0/6)</span>
+      </button>
+      <button type="button" id="tab-landmarks" class="hud-tab" data-tab="landmarks">
+        Landmarks <span id="landmark-count">(0/6)</span>
+      </button>
+      <button type="button" id="hud-toggle-btn" title="Collapse / Expand">▾</button>
+    </div>
+
+    <div id="hud-body">
+      <ul id="list-stories" class="quest-list active">
+        <li id="story-1">○ 1. Abandoned Kindergarten</li>
+        <li id="story-2">○ 2. Medical Services</li>
+        <li id="story-3">○ 3. A Neighbourhood We Love</li>
+        <li id="story-4">○ 4. Neighbourhood Within a Neighbourhood</li>
+        <li id="story-5">○ 5. Memories of the Naval Base</li>
+        <li id="story-6">○ 6. Changing Street Names</li>
+      </ul>
+      <ul id="list-landmarks" class="quest-list">
+        <li id="lm-kindergarten">○ 1. Preschool No. 8 Archive</li>
+        <li id="lm-clinic">○ 2. Medical Centres & Bolderāja</li>
+        <li id="lm-board">○ 3. History Archive & Sketches</li>
+        <li id="lm-balcony">○ 4. Soviet Apt. Shield Balconies</li>
+        <li id="lm-villa">○ 5. Villa District</li>
+        <li id="lm-school">○ 6. Daugavgrīva School & Stadium</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Bottom Hint Bar -->
+  <button type="button" id="bottom-task-hint">click to check tasks/landmarks</button>
+
+  <!-- Desktop Proximity Prompt -->
+  <div id="interact-prompt"></div>
+
+  <!-- Story / Landmark Modal -->
+  <div id="story-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div id="story-category">CATEGORY</div>
+          <h2 id="story-title">Title</h2>
+        </div>
+        <div class="modal-header-right">
+          <span id="story-page-indicator">1 / 2</span>
+          <button type="button" id="close-story-btn" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <!-- Topic Menu (for Landmark 3 History Archive & Sketches) -->
+      <div id="story-topics" style="display:none;"></div>
+
+      <!-- Main Content Wrap -->
+      <div id="story-content-wrap">
+        <div id="story-photo-col" style="display:none;">
+          <img id="story-photo-thumb" src="" alt="Fieldwork Photo" />
+          <button type="button" id="view-photo-btn">🔍 View Full Photo</button>
+        </div>
+        <div id="story-text-col">
+          <div id="story-body"></div>
+          <div id="story-inline-photo-wrap" style="display:none;">
+            <img id="story-inline-photo" src="" alt="Local Memory & Sketch" />
+            <div id="story-inline-caption"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="back-topics-btn" style="display:none;">◂ All Topics</button>
+        <div class="footer-right">
+          <button type="button" id="next-story-btn">Next (1/2) ▸</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Photo Lightbox -->
+  <div id="photo-lightbox">
+    <button type="button" id="close-lightbox-btn">✕ Close</button>
+    <img id="lightbox-img" src="" alt="Enlarged Fieldwork Photo" />
+    <div id="lightbox-caption"></div>
+  </div>
+
+  <!-- Completion Banner -->
+  <div id="completion-banner">
+    <div class="completion-card">
+      <div class="intro-tag">FIELDWORK COMPLETE · 12 / 12</div>
+      <h2>All Stories & Landmarks Explored</h2>
+      <p>You have listened to all 6 resident story fragments and documented all 6 architectural and historical landmarks in Daugavgrīva.</p>
+      <button type="button" id="continue-btn">Continue Exploring</button>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>

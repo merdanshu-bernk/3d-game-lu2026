@@ -506,7 +506,7 @@ scene.add(netNorth, netWest, netEast, netSouthL, netSouthR);
 });
 
 // Rīga Daugavgrīva School + Open Forecourt + Entrance Steps & Doors
-addBox(-6, 4.75, -39, 22, 9.5, 13, getFacadeMat(0x8d9499, 7, 3));
+const schoolMesh = addBox(-6, 4.75, -39, 22, 9.5, 13, getFacadeMat(0x8d9499, 7, 3));
 addBox(-6, 0.045, -27.5, 24, 0.09, 10.5, new THREE.MeshLambertMaterial({ color: 0x7a8085 }), false);
 
 const stepMat = new THREE.MeshLambertMaterial({ color: 0xb0b8bd });
@@ -521,7 +521,7 @@ addBox(-6, 1.95, -32.32, 0.10, 2.35, 0.18, frameMat, false);
 addBox(-6, 3.38, -31.65, 4.2, 0.20, 1.8, doorFrameMat, false);
 addSign(-6, 7.8, -32.35, 12, 1.6, makeTextTex('RĪGAS DAUGAVGRĪVAS PAMATSKOLA', '#1e3a6e', '#ffffff', 512, 96, 30));
 
-// Another Kindergarten Across the Street Behind the School
+// Kindergarten Across the Street Behind the School
 addBox(-6, 3.2, -83, 18, 6.4, 10, getFacadeMat(0xe5d3b3, 6, 2));
 addBox(-6, 6.55, -83, 18.6, 0.3, 10.6, matRoof, false);
 addBox(-6, 0.05, -67, 22, 0.1, 14, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
@@ -621,7 +621,7 @@ function spawnTree(tx, tz, type = 'green') {
   [54, -11, 'yellow'], [92, -11, 'green'], [132, -11, 'dead'], [145, 2, 'yellow'], [162, 12, 'green'], [150, 22, 'yellow']
 ].forEach(([tx, tz, type]) => spawnTree(tx, tz, type));
 
-// 9. PROTAGONIST, AMBIENT PEDESTRIANS, WAITING PARENTS, BACKPACK STUDENTS & 9 STORY FRAGMENTS
+// 9. PROTAGONIST, AMBIENT LIFE & 12 FIELDWORK NODES (6 STORY FRAGMENTS + 6 LANDMARKS)
 function makePerson(coatHex, hairHex, scale = 1, sit = false, longHair = false, backpackHex = null) {
   const g = new THREE.Group(); g.scale.set(scale, scale, scale);
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.95, 0.35), new THREE.MeshLambertMaterial({ color: coatHex }));
@@ -690,14 +690,13 @@ function attachSpeechBubble(personGroup, text, width = 4.6, yPos = 2.65) {
   personGroup.add(spr);
 }
 
+// Ambient Pedestrians & School Kids
 const standingPedestrians = [
   { x: -79.2, z: -24.2, rot: 0, coat: 0x2e5e4e, hair: 0x3e2723 },
   { x: -101.5, z: -12.2, rot: Math.PI, coat: 0x8e3b46, hair: 0xd4b468 },
   { x: 35.0, z: -12.8, rot: -Math.PI / 2, coat: 0xc49a3a, hair: 0x1b1b1b, msg: '"Welcome to Daugavgrīva!"' },
   { x: -11.5, z: -24.8, rot: Math.PI, coat: 0x3b596a, hair: 0x2c221e },
-  { x: -9.8, z: -26.5, rot: Math.PI * 0.9, coat: 0x8d5b4c, hair: 0xd4b468 },
-  { x: -1.8, z: -24.6, rot: Math.PI, coat: 0x4f6d5a, hair: 0x1b1b1b },
-  { x: 0.4, z: -27.2, rot: -Math.PI * 0.85, coat: 0x6b5b7b, hair: 0x4e342e }
+  { x: -1.8, z: -24.6, rot: Math.PI, coat: 0x4f6d5a, hair: 0x1b1b1b }
 ];
 standingPedestrians.forEach(p => {
   const m = makePerson(p.coat, p.hair);
@@ -706,20 +705,18 @@ standingPedestrians.forEach(p => {
   if (p.msg) attachSpeechBubble(m, p.msg, 4.3, 2.65);
 });
 
-const elderStanding = makePerson(0x4a5d6e, 0xeceff1);
-elderStanding.position.set(-82.4, 0, -24.1);
-elderStanding.rotation.y = 0;
-
-const elderSitting = makePerson(0x7c584c, 0xcfd8dc, 1, true);
-elderSitting.position.set(-80.4, 0.05, -24.85);
-elderSitting.rotation.y = 0;
+const kids = new THREE.Group();
+const k1 = makePerson(0x2e5b88, 0x3e2723, 0.72, false, false, 0xd9534f); k1.position.x = -0.55;
+const k2 = makePerson(0xad536a, 0xc9a85c, 0.70, false, true, 0x3b7a57); k2.position.x = 0.55;
+const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeTextTex('"After class we run to Maxima!"', 'rgba(245,248,250,0.92)', '#1c252c', 560, 96, 28), transparent: true }));
+bubble.scale.set(4.5, 0.75, 1); bubble.position.y = 2.1;
+kids.add(k1, k2, bubble); scene.add(kids);
 
 const walkers = [
   { mesh: makePerson(0x2b4c7e, 0x211814), minX: -68, maxX: -12, z: -12.6, speed: 0.14, phase: 0.2 },
   { mesh: makePerson(0xb56544, 0xc9a85c), minX: 55, maxX: 135, z: -12.6, speed: 0.11, phase: 1.5 },
   { mesh: makePerson(0x6c5b7b, 0x3e2723), minX: -72, maxX: -28, z: -23.6, speed: 0.13, phase: 2.8 }
 ];
-attachSpeechBubble(walkers[0].mesh, '"Most people gather around Maxima and Mego!"', 5.6, 2.65);
 
 function makeBus() {
   const g = new THREE.Group();
@@ -746,161 +743,464 @@ function makeBus() {
 const busEastbound = makeBus();
 const busWestbound = makeBus(); busWestbound.rotation.y = Math.PI;
 
-function addTarget(id, mesh, x, z, r, cat, title, pages, photos = null, cap = '', topics = null) {
+/**
+ * Helper to register both Story Fragments (group: 'story') and Landmarks (group: 'landmark')
+ * Pages can be either plain strings or structured objects:
+ * - Dialogue turn: { q: '...', a: '...' }
+ * - Rich block: { heading: '...', text: '...', inlinePhoto: '...', inlineCap: '...' }
+ */
+function addNode({ id, group, mesh, x, z, r, cat, title, pages, photo = null, cap = '', topics = null }) {
+  const ringColor = group === 'story' ? 0xffd54f : 0x80cbc4;
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.55, 0.85, 20),
-    new THREE.MeshBasicMaterial({ color: 0x80cbc4, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+    new THREE.RingGeometry(0.55, 0.85, 22),
+    new THREE.MeshBasicMaterial({ color: ringColor, side: THREE.DoubleSide, transparent: true, opacity: 0.88 })
   );
-  ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.16, z);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(x, 0.16, z);
   scene.add(ring);
 
-  // Normalize single string photo or array of { url, cap } objects into a unified photo list
-  let photoList = [];
-  if (Array.isArray(photos)) {
-    photoList = photos;
-  } else if (typeof photos === 'string' && photos.length > 0) {
-    photoList = [{ url: photos, cap }];
-  }
-
-  interactables.push({ id, mesh, pos: new THREE.Vector3(x, 1, z), rSq: r * r, cat, title, pages, photoList, topics, ring });
+  const node = {
+    id,
+    group,
+    mesh,
+    pos: new THREE.Vector3(x, 1, z),
+    rSq: r * r,
+    cat,
+    title,
+    pages,
+    photo,
+    cap,
+    topics,
+    ring
+  };
+  interactables.push(node);
+  return node;
 }
 
-// 1. Daugavgrīva History Archive
-addTarget('frag-board', noticeBoardMesh, 31.2, -13.6, 4.2, 'COMMUNITY ARCHIVE · NOTICE BOARD', 'Daugavgrīva History Archive', [
-  'Select a topic below to explore the history, origins, and transformation of Daugavgrīva.'
-], null, '', [
-  {
-    label: '1. Location & Significance',
-    pages: [
-      '• Located in northwestern Riga, near the mouth of the Daugava.\n• Occupies the northeastern part of Buļļu Island, between the Gulf of Riga and the Buļļupe.',
-      '• Historically called the "key to Riga" because it controlled maritime access and trade.\n\nSource: Apkaimes — Daugavgrīva Vēsture (apkaimes.lv/daugavgriva/vesture/)'
-    ]
-  },
-  {
-    label: '2. Origins & Star Fortress',
-    pages: [
-      '• 1205: A Cistercian monastery was founded near the former river mouth, at a different site from today’s fortress.\n• 1567: The Daugava changed course, increasing the importance of the new river mouth.',
-      '• 1608: Swedish forces built a defensive position there.\n• 1624: The Swedish king ordered its reconstruction; subsequent development produced a star-shaped fortress.\n\nSources: Nacionālā enciklopēdija; Apkaimes'
-    ]
-  },
-  {
-    label: '3. Port & Settlement',
-    pages: [
-      '• The settlement probably developed around soldiers’ families and craftsmen.\n• Port activities, ship repair and railway connections supported nineteenth-century growth.',
-      '• In 1909, approximately 2,000 civilians lived there, including port workers, factory workers, sailors and fishermen.\n\nSource: Nacionālā enciklopēdija — Daugavgrīva'
-    ]
-  },
-  {
-    label: '4. Twentieth-Century Changes',
-    pages: [
-      '• Military use continued under the Russian Empire, independent Latvia and the Soviet Union.\n• 1924: Incorporated into Riga.',
-      '• 1945: Residents were forcibly relocated for a Soviet naval base and housing for naval officers’ families.\n• Post-war construction transformed the neighbourhood; high-rise prefabricated housing construction began in the 1970s.\n\nSource: Nacionālā enciklopēdija — Daugavgrīva'
-    ]
-  },
-  {
-    label: '5. Present-Day Features & Sources',
-    pages: [
-      '• The partly ruined fortress retains ramparts and surviving buildings.\n• Guided tours and occasional cultural events give the former military site new uses.\n• Nearby protected coastal habitats within Piejūra Nature Park support rare plants and birds.',
-      'Sources:\n[1] Nacionālā enciklopēdija — Daugavgrīva (enciklopedija.lv)\n[2] Apkaimes — Daugavgrīva Vēsture (apkaimes.lv)\n[3] LiveRiga — Daugavgrīva Fortress (liveriga.com)'
-    ]
-  }
-]);
+// =========================================================================
+// GROUP A: 6 NPC STORY FRAGMENTS (NO PHOTOS, 2-PAGE Q&A DIALOGUE)
+// =========================================================================
 
-// 2. Soviet Apt. Shield Balconies
-addTarget('frag-woodhouse', colorfulAptMesh, 114, -10, 6.5, 'ARCHITECTURE · RESIDENTIAL AREA & SHIELD BALCONIES', 'Soviet Apt. Shield Balconies', [
-  'Soviet-Era Housing Development (1960s–)\nDaugavgrīva’s residential zone is shaped by Soviet-era apartment blocks built from the 1960s onward to house a growing urban population, replacing older wooden homes through rapid, standardised designs.',
-  'Prefabricated Panels & Functional Layout\nConstructed mainly from brick and prefabricated reinforced concrete panels, these courtyard blocks feature simple, functional facades with repeated windows and standardized layouts.',
-  'Balcony Shields (Possible Functions)\nSome balconies feature external protective shields. While unconfirmed, they likely serve as:\n• Wind & Weather Protection: Shielding against strong Baltic Sea and Daugava winds, rain, and snow.\n• Privacy & Enclosure: Blocking outside views or enclosing balconies for year-round comfort.\n• Resident Modifications: Later individual additions rather than original design features.'
-], './photos/shieldbalconyapt.jpg', 'Apartment Block with Balcony Shields');
-
-// 3. Villa District
-addTarget('frag-villa', villaTargetMesh, 106, -23.5, 6.2, 'NEIGHBOURHOOD CONTRAST · VILLA DISTRICT', 'Villa District', [
-  'Low-Rise Houses Across Parādes iela\nDirectly across from the high-rise Soviet apartment blocks stands a quiet district of detached single-family villas enclosed by white picket and timber fences.',
-  'Contrasting Urban Scales\nCombining pitched-roof masonry homes, timber cottages, and small private gardens, this low-density enclave highlights Daugavgrīva’s shift from older individual housing to collective prefabricated blocks.'
-], './photos/redvila.jpg', 'Detached Villa Opposite the Apartment Blocks');
-
-// 4. Abandoned Kindergarten
-addTarget('frag-abandoned', abandonedMesh, 18, -11.5, 5.5, 'URBAN MEMORY · ZVIŅU IELA STOP', 'Abandoned Kindergarten', [
-  'Right beside the Zviņu iela bus stop, a low gray fence encloses a sandy playground with a slide, seesaw, and pull-up bars.',
-  'Set back behind the yard stands the white former kindergarten building—a quiet remnant of Soviet-era neighborhood infrastructure.'
-], './photos/kindergarten.jpg', 'Abandoned Kindergarten & Sandy Yard');
-
-// 5. Old Ladies on the Stadium (2 Clickable Photos!)
-const gmas = new THREE.Group();
-const g1 = makePerson(0x546e7a, 0xeceff1); g1.position.x = -0.5;
-const g2 = makePerson(0x795548, 0xb0bec5); g2.position.x = 0.5;
-gmas.add(g1, g2); scene.add(gmas);
-const stadPhotos = [
-  { url: './photos/stadium.jpg', cap: 'Daugavgrīva Stadium Track (1/2 — Click to switch)' },
-  { url: './photos/story1.jpg', cap: 'Rīgas Futbola Skolas Sporta Bāze Entrance (2/2 — Click to switch)' }
-];
-const stadTarget = {
-  id: 'frag-stadium', mesh: gmas, pos: new THREE.Vector3(-54, 1, -25), rSq: 25,
-  cat: 'RESIDENT DIALOGUE · STADIUM', title: 'Old Ladies on the Stadium',
+// Story Fragment 1 — Abandoned Kindergarten (Elder woman by the kindergarten fence near Zviņu iela stop)
+const npcStory1 = makePerson(0x6d4c41, 0xeceff1, 1, false, true);
+npcStory1.position.set(22.2, 0, -13.4);
+npcStory1.rotation.y = Math.PI;
+addNode({
+  id: 'story-1',
+  group: 'story',
+  mesh: npcStory1,
+  x: 22.2,
+  z: -13.4,
+  r: 4.5,
+  cat: 'STORY FRAGMENT 1 / 6 · RESIDENT DIALOGUE',
+  title: 'Abandoned Kindergarten',
   pages: [
-    '"Inside the high green ball-stop netting right past the Zviņu iela bus shelter, this running track doubles as our daily walking loop."',
-    '"In the mornings and evenings, you see both young football players and older neighbors sharing the same red track."'
-  ],
-  photoList: stadPhotos, ring: null
-};
-addTarget(stadTarget.id, gmas, -54, -25, 5.0, stadTarget.cat, stadTarget.title, stadTarget.pages, stadPhotos);
-stadTarget.ring = interactables[interactables.length - 1].ring;
+    {
+      q: 'Why was this kindergarten closed?',
+      a: 'There are simply fewer children now. This used to be a special kindergarten for speech therapy. My own children went here when they were little, my daughter later worked here, and my granddaughter also attended this school.'
+    },
+    {
+      q: 'What do you think of its closure?',
+      a: 'It’s really sad. As you can see, the building is still in good condition, yet it has been left unused. It feels like a great loss for the neighbourhood.'
+    }
+  ]
+});
 
-// 6. Medicīnas Centrs
-addTarget('frag-clinic', clinicMesh, -38, -1, 6.2, 'HEALTHCARE · RECESSED COURTYARD', 'Medicīnas Centrs', [
-  'Walking back toward where Bus 3 came from—past the white and red apartment blocks—this outpatient clinic sits recessed behind a quiet courtyard.',
-  'Residents from surrounding blocks rely on its local pharmacy and daily family medicine services without traveling into central Riga.'
-], './photos/clinic.jpg', 'Medicīnas Centrs');
+// Story Fragment 2 — Medical Services (Resident standing directly outside the clinic forecourt)
+const npcStory2 = makePerson(0x37474f, 0xb0bec5, 1, false, false);
+npcStory2.position.set(-34.5, 0, -11.6);
+npcStory2.rotation.y = Math.PI;
+addNode({
+  id: 'story-2',
+  group: 'story',
+  mesh: npcStory2,
+  x: -34.5,
+  z: -11.6,
+  r: 4.6,
+  cat: 'STORY FRAGMENT 2 / 6 · RESIDENT DIALOGUE',
+  title: 'Medical Services',
+  pages: [
+    {
+      q: 'Is it easy to see a doctor here?',
+      a: 'Yes, it’s quite convenient. There is a pharmacy on the ground floor, and general practitioners are on the second floor.'
+    },
+    {
+      q: 'What about larger hospitals?',
+      a: 'For more specialised care, we have to go to Bolderāja, where there is a larger clinic.'
+    }
+  ]
+});
 
-// 7. Two Ladies at Mego (2 Clickable Photos!)
+// Story Fragment 3 — A Neighbourhood We Love (Older female resident near the stadium walking loop)
+const gmas = new THREE.Group();
+const g1 = makePerson(0x546e7a, 0xeceff1, 1, false, true); g1.position.x = -0.45;
+const g2 = makePerson(0x795548, 0xcfd8dc, 1, false, false); g2.position.x = 0.45;
+gmas.add(g1, g2);
+scene.add(gmas);
+const stadStoryNode = addNode({
+  id: 'story-3',
+  group: 'story',
+  mesh: gmas,
+  x: -54,
+  z: -25,
+  r: 5.0,
+  cat: 'STORY FRAGMENT 3 / 6 · RESIDENT DIALOGUE',
+  title: 'A Neighbourhood We Love',
+  pages: [
+    {
+      q: 'How long have you lived in Daugavgrīva, and how do you feel about living here?',
+      a: 'I’ve lived here since 1968. It’s a very good neighbourhood—everyone here loves it. The sea is close, and we often go there for walks.'
+    },
+    {
+      q: 'Do people from other parts of Riga come here?',
+      a: 'Yes, especially in summer. Many people come from the city centre to walk along the new promenade.'
+    }
+  ]
+});
+
+// Story Fragment 4 — A Neighbourhood Within a Neighbourhood (Elder woman at Mego & Omniva corner)
 const w1 = makePerson(0x37474f, 0x1b1614, 1, false, true); w1.position.set(-88.5, 0, -23.2);
 const w2 = makePerson(0x5c6bc0, 0xe6c35c, 1, false, true); w2.position.set(-90.0, 0, -23.2);
-addTarget('frag-mego', w1, -89.2, -23.2, 4.8, 'RESIDENT DIALOGUE · MEGO', 'Two Ladies at Mego', [
-  '"Directly across from Maxima X, this corner outside Mego is where we always bump into neighbors after picking up groceries."',
-  '"Right next to us is the Omniva parcel locker and the sheltered Zviņu iela bus stop—everything in the neighborhood passes through here."'
-], [
-  { url: './photos/mego.jpg', cap: 'Mego & Omniva on Parādes iela (1/2 — Click to switch)' },
-  { url: './photos/story2.jpg', cap: 'Parādes iela Crossing Outside Mego (2/2 — Click to switch)' }
-]);
-
-// 8. Old Lady at the West Park & Playground (2 Clickable Photos!)
-const grandma = makePerson(0x6a3d7a, 0xcfd8dc, 1, true); grandma.position.set(-136.7, 0.1, -39); grandma.rotation.y = Math.PI / 2;
-addTarget('frag-park', grandma, -135.5, -39, 5.2, 'RESIDENT DIALOGUE · WEST PARK', 'Old Lady at the West Park & Playground', [
-  '"Tucked to the left of Mego under the trees, this green park and playground give children a safe place away from the main bus road."',
-  '"Behind the park toward Slimnīcas iela stand the brown apartment blocks where many of our longtime families live."'
-], [
-  { url: './photos/playground.jpg', cap: 'Green Park West of Mego (1/2 — Click to switch)' },
-  { url: './photos/story3.jpg', cap: 'Playground Bars & Benches Under the Trees (2/2 — Click to switch)' }
-]);
-
-// 9. After-School Kids Wearing Backpacks
-const kids = new THREE.Group();
-const k1 = makePerson(0x2e5b88, 0x3e2723, 0.72, false, false, 0xd9534f); k1.position.x = -0.55;
-const k2 = makePerson(0xad536a, 0xc9a85c, 0.70, false, true, 0x3b7a57); k2.position.x = 0.55;
-const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeTextTex('"I really want ice cream..."', 'rgba(245,248,250,0.92)', '#1c252c', 512, 96, 30), transparent: true }));
-bubble.scale.set(4.2, 0.8, 1); bubble.position.y = 2.1;
-kids.add(k1, k2, bubble); scene.add(kids);
-const kidsTarget = {
-  id: 'frag-kids', mesh: kids, pos: new THREE.Vector3(-6, 1, -26), rSq: 26,
-  cat: 'AFTER-SCHOOL · RĪGAS DAUGAVGRĪVAS SCHOOL', title: 'After-School Kids',
+addNode({
+  id: 'story-4',
+  group: 'story',
+  mesh: w1,
+  x: -89.2,
+  z: -23.2,
+  r: 4.8,
+  cat: 'STORY FRAGMENT 4 / 6 · RESIDENT DIALOGUE',
+  title: 'Neighbourhood Within a Neighbourhood',
   pages: [
-    '"We just walked down the school entrance steps with our backpacks—our parents are waiting out in the forecourt!"',
-    '"After class we love grabbing ice cream across at Maxima or Mego, or playing across Slimnīcas iela by the kindergarten yard."'
-  ],
-  photoList: [{ url: './photos/road.jpg', cap: 'Rīgas Daugavgrīvas School' }], ring: null
-};
-addTarget(kidsTarget.id, kids, -6, -26, 5.1, kidsTarget.cat, kidsTarget.title, kidsTarget.pages, kidsTarget.photoList);
-kidsTarget.ring = interactables[interactables.length - 1].ring;
+    {
+      q: 'What is everyday life like here?',
+      a: 'I’ve lived here for 48 years. We have everything we need right here—shops, services, and friendly neighbours. When I went to central Riga on a Sunday, the streets were completely empty. Here, you always see people walking around.'
+    },
+    {
+      q: 'Would you consider moving to the city centre?',
+      a: 'Not at all. Life here is lively and comfortable, so there’s no reason to leave.'
+    }
+  ]
+});
 
-// 10. INPUT (DESKTOP + FULL MOBILE TOUCH & MULTI-PAGE / MULTI-PHOTO DIALOGUE), MODALS & ANIMATION LOOP
+// Story Fragment 5 — Memories of the Naval Base (Senior resident near the Soviet apartment blocks)
+const npcStory5 = makePerson(0x455a64, 0xeceff1, 1, false, false);
+npcStory5.position.set(66.0, 0, -13.2);
+npcStory5.rotation.y = Math.PI;
+addNode({
+  id: 'story-5',
+  group: 'story',
+  mesh: npcStory5,
+  x: 66.0,
+  z: -13.2,
+  r: 4.8,
+  cat: 'STORY FRAGMENT 5 / 6 · RESIDENT DIALOGUE',
+  title: 'Memories of the Naval Base',
+  pages: [
+    {
+      q: 'What was this area like during the Soviet period?',
+      a: 'It was a naval base, and there was a checkpoint at the old bridge.'
+    },
+    {
+      q: 'What do you remember most from that time?',
+      a: 'Many girls used to come here from central Riga for dances, hoping to meet sailors.'
+    }
+  ]
+});
+
+// Story Fragment 6 — Changing Street Names (Long-term resident seated in the West Park & Playground)
+const grandma = makePerson(0x6a3d7a, 0xcfd8dc, 1, true, true);
+grandma.position.set(-136.7, 0.1, -39);
+grandma.rotation.y = Math.PI / 2;
+addNode({
+  id: 'story-6',
+  group: 'story',
+  mesh: grandma,
+  x: -135.5,
+  z: -39,
+  r: 5.2,
+  cat: 'STORY FRAGMENT 6 / 6 · RESIDENT DIALOGUE',
+  title: 'Changing Street Names',
+  pages: [
+    {
+      q: 'How do you feel about the renaming of streets named after Russian writers?',
+      a: 'What can we really do about it? Nobody asked us anyway.'
+    },
+    {
+      q: 'Did it affect your daily life?',
+      a: 'Not really. Even if the name changes, people still call it Gogoļa Street in everyday life.'
+    }
+  ]
+});
+
+// =========================================================================
+// GROUP B: 6 LANDMARKS (INSTITUTIONAL / SPATIAL ARCHIVES + 1 PHOTO EACH)
+// =========================================================================
+
+// Landmark 1 — Abandoned Kindergarten (Riga Preschool No. 8)
+addNode({
+  id: 'lm-kindergarten',
+  group: 'landmark',
+  mesh: abandonedMesh,
+  x: 15.5,
+  z: -11.5,
+  r: 5.2,
+  cat: 'LANDMARK 1 / 6 · INSTITUTIONAL & URBAN MEMORY',
+  title: 'Preschool No. 8 (Abandoned Kindergarten)',
+  photo: './photos/kindergarten.jpg',
+  cap: 'Former Riga Preschool No. 8 on Parādes iela 24A',
+  pages: [
+    {
+      heading: '2026 Closure & Institutional Reorganization',
+      text: 'In February 2026, the Riga City Council approved the closure of Riga Preschool No. 8 in Daugavgrīva as part of a broader reorganization of municipal kindergartens, merging it with Riga Preschool No. 197 (Birzes iela 44) by August 31, 2026.\n\nOfficials cited declining child enrollment, underused building capacity, and the need to optimize financial resources.'
+    },
+    {
+      heading: 'Specialized Speech Therapy Heritage & Civic Debate',
+      text: 'The institution operated across two sites: Birzes iela 44 and Parādes iela 24A—the latter housing specialized groups for children with speech disorders.\n\nWhile the municipality assured that no children or staff would lose placements, local residents and a public petition on ManaBalss.lv raised concerns over reduced accessibility and the loss of specialized early-childhood care.'
+    }
+  ]
+});
+
+// Landmark 2 — Medical Centres (Daugavgrīva & Bolderāja)
+addNode({
+  id: 'lm-clinic',
+  group: 'landmark',
+  mesh: clinicMesh,
+  x: -39.5,
+  z: -1.5,
+  r: 6.2,
+  cat: 'LANDMARK 2 / 6 · HEALTHCARE INFRASTRUCTURE',
+  title: 'Medical Centres & Bolderāja Relocation',
+  photo: './photos/clinic.jpg',
+  cap: 'Outpatient Clinic & Pharmacy Courtyard in Daugavgrīva',
+  pages: [
+    {
+      heading: 'Bolderāja Healthcare & Social Housing Complex (2020)',
+      text: 'Healthcare accessibility in Daugavgrīva has been reshaped by service consolidation toward neighbouring Bolderāja. On July 14, 2020, a new municipal complex at Mežrozīšu iela 43 opened, combining social housing with a modern outpatient health centre.\n\nIt merged three former branches of the Bolderāja health centre—including Slimnīcas iela 2 and Slimnīcas iela 1A in Daugavgrīva—to improve building accessibility and expand diagnostics.'
+    },
+    {
+      heading: 'Slimnīcas iela 2 Transformation & Closure',
+      text: 'Following the opening of the Bolderāja facility, the former clinic at Slimnīcas iela 2 was restructured into a rehabilitation centre offering physical therapy, massage, and hydrotherapy—while patients requiring family doctors or diagnostics had to travel to Bolderāja.\n\nBecause of structural limitations at Slimnīcas iela 2, the centre announced its final closure on October 10, transferring remaining services and patients to Bolderāja.'
+    }
+  ]
+});
+
+// Landmark 3 — Daugavgrīva History Archive & Local Memory Sketches (NO SIDE THUMBNAIL; 6th Topic holds story1~3.jpg)
+addNode({
+  id: 'lm-board',
+  group: 'landmark',
+  mesh: noticeBoardMesh,
+  x: 31.2,
+  z: -13.6,
+  r: 4.4,
+  cat: 'LANDMARK 3 / 6 · COMMUNITY ARCHIVE & SKETCHES',
+  title: 'Daugavgrīva History Archive',
+  photo: null,
+  pages: ['Select a topic below to explore Daugavgrīva’s history or view Local Memory & Sketches.'],
+  topics: [
+    {
+      label: '1. Location & Significance',
+      pages: [
+        '• Located in northwestern Riga, near the mouth of the Daugava.\n• Occupies the northeastern part of Buļļu Island, between the Gulf of Riga and the Buļļupe.',
+        '• Historically called the "key to Riga" because it controlled maritime access and trade.\n\nSource: Apkaimes — Daugavgrīva Vēsture (apkaimes.lv/daugavgriva/vesture/)'
+      ]
+    },
+    {
+      label: '2. Origins & Star Fortress',
+      pages: [
+        '• 1205: A Cistercian monastery was founded near the former river mouth, at a different site from today’s fortress.\n• 1567: The Daugava changed course, increasing the importance of the new river mouth.',
+        '• 1608: Swedish forces built a defensive position there.\n• 1624: The Swedish king ordered its reconstruction; subsequent development produced a star-shaped fortress.\n\nSources: Nacionālā enciklopēdija; Apkaimes'
+      ]
+    },
+    {
+      label: '3. Port & Settlement',
+      pages: [
+        '• The settlement probably developed around soldiers’ families and craftsmen.\n• Port activities, ship repair and railway connections supported nineteenth-century growth.',
+        '• In 1909, approximately 2,000 civilians lived there, including port workers, factory workers, sailors and fishermen.\n\nSource: Nacionālā enciklopēdija — Daugavgrīva'
+      ]
+    },
+    {
+      label: '4. Twentieth-Century Changes',
+      pages: [
+        '• Military use continued under the Russian Empire, independent Latvia and the Soviet Union.\n• 1924: Incorporated into Riga.',
+        '• 1945: Residents were forcibly relocated for a Soviet naval base and housing for naval officers’ families.\n• Post-war construction transformed the neighbourhood; high-rise prefabricated housing construction began in the 1970s.\n\nSource: Nacionālā enciklopēdija — Daugavgrīva'
+      ]
+    },
+    {
+      label: '5. Present-Day Features & Sources',
+      pages: [
+        '• The partly ruined fortress retains ramparts and surviving buildings.\n• Guided tours and occasional cultural events give the former military site new uses.\n• Nearby protected coastal habitats within Piejūra Nature Park support rare plants and birds.',
+        'Sources:\n[1] Nacionālā enciklopēdija — Daugavgrīva (enciklopedija.lv)\n[2] Apkaimes — Daugavgrīva Vēsture (apkaimes.lv)\n[3] LiveRiga — Daugavgrīva Fortress (liveriga.com)'
+      ]
+    },
+    {
+      label: '6. Local Memory & Sketches',
+      pages: [
+        {
+          heading: 'Sketch I · Stadium Walking Loop & Coastal Air',
+          text: 'Field sketch and visual memory around the Daugavgrīva stadium track, where older residents and young athletes share the same neighbourhood path.',
+          inlinePhoto: './photos/story1.jpg',
+          inlineCap: 'Local Memory & Sketch 1 / 3 — Stadium Field Observation'
+        },
+        {
+          heading: 'Sketch II · Everyday Crossroads at Mego',
+          text: 'Field sketch capturing the lively street corner outside Mego and Omniva, where neighbours meet daily.',
+          inlinePhoto: './photos/story2.jpg',
+          inlineCap: 'Local Memory & Sketch 2 / 3 — Mego Corner & Daily Life'
+        },
+        {
+          heading: 'Sketch III · West Park & Quiet Courtyards',
+          text: 'Field sketch of the green park and playground west of Mego, sheltered beneath mature trees beside the brown apartment blocks.',
+          inlinePhoto: './photos/story3.jpg',
+          inlineCap: 'Local Memory & Sketch 3 / 3 — West Park & Playground'
+        }
+      ]
+    }
+  ]
+});
+
+// Landmark 4 — Soviet Apt. Shield Balconies
+addNode({
+  id: 'lm-balcony',
+  group: 'landmark',
+  mesh: colorfulAptMesh,
+  x: 114,
+  z: -10,
+  r: 6.5,
+  cat: 'LANDMARK 4 / 6 · RESIDENTIAL ARCHITECTURE',
+  title: 'Soviet Apt. Shield Balconies',
+  photo: './photos/shieldbalconyapt.jpg',
+  cap: 'Prefabricated Apartment Block with Balcony Shields',
+  pages: [
+    {
+      heading: 'Soviet-Era Housing Development (1960s–)',
+      text: 'Daugavgrīva’s residential zone is shaped by Soviet-era apartment blocks built from the 1960s onward to house a growing urban population, replacing older wooden homes through rapid, standardised designs.'
+    },
+    {
+      heading: 'Balcony Shields & Resident Modifications',
+      text: 'Constructed mainly from brick and prefabricated reinforced concrete panels, some balconies feature external protective shields:\n• Wind & Weather Protection against strong Baltic Sea and Daugava winds.\n• Privacy & Enclosure for year-round comfort.\n• Individual resident additions layered onto standardized facades.'
+    }
+  ]
+});
+
+// Landmark 5 — Villa District
+addNode({
+  id: 'lm-villa',
+  group: 'landmark',
+  mesh: villaTargetMesh,
+  x: 106,
+  z: -23.5,
+  r: 6.2,
+  cat: 'LANDMARK 5 / 6 · NEIGHBOURHOOD CONTRAST',
+  title: 'Villa District',
+  photo: './photos/redvila.jpg',
+  cap: 'Detached Single-Family Villa Opposite the High-Rise Blocks',
+  pages: [
+    {
+      heading: 'Low-Rise Houses Across Parādes iela',
+      text: 'Directly across from the high-rise Soviet apartment blocks stands a quiet district of detached single-family villas enclosed by white picket and timber fences.'
+    },
+    {
+      heading: 'Contrasting Urban Scales',
+      text: 'Combining pitched-roof masonry homes, timber cottages, and small private gardens, this low-density enclave highlights Daugavgrīva’s historical shift from individual coastal housing to collective prefabricated blocks.'
+    }
+  ]
+});
+
+// Landmark 6 — Rīgas Daugavgrīvas Pamatskola & Stadium
+addNode({
+  id: 'lm-school',
+  group: 'landmark',
+  mesh: schoolMesh,
+  x: -6,
+  z: -26,
+  r: 5.5,
+  cat: 'LANDMARK 6 / 6 · EDUCATION & SPORTS BASE',
+  title: 'Rīgas Daugavgrīvas School & Stadium',
+  photo: './photos/stadium_sign.jpg',
+  cap: 'Rīgas Daugavgrīvas Pamatskola & RFS Sporta Bāze "Daugavgrīva"',
+  pages: [
+    {
+      heading: 'Rīgas Daugavgrīvas Pamatskola',
+      text: 'Serving families across the prefabricated apartment blocks and villa streets, the local primary school anchors the northern side of Parādes iela with a wide pedestrian forecourt.'
+    },
+    {
+      heading: 'RFS Sporta Bāze "Daugavgrīva"',
+      text: 'Immediately west of the school stands the green-netted football pitch and red running track—a shared civic space used by youth football teams as well as older residents out for daily walks.'
+    }
+  ]
+});
+
+// 10. HUD TABS, INPUT, MODALS & ANIMATION LOOP
 const keys = {};
 let isModalOpen = false, nearest = null, activeItem = null, currentPage = 0;
-let currentPhotoList = [], currentPhotoIdx = 0;
+let currentPhotoUrl = '', currentPhotoCap = '';
 let activePages = [];
 let camYaw = 1.35, camPitch = 0.36, dragging = false, px = 0, py = 0, vy = 0, grounded = true;
 let joyX = 0, joyY = 0, lookTouchId = null, joyTouchId = null, tapStartX = 0, tapStartY = 0, tapStartTime = 0;
 let walkCycle = 0;
-const collected = new Set();
+const collectedStories = new Set();
+const collectedLandmarks = new Set();
+
+// Dual-Tab HUD Switching (Single Click)
+let currentHudTab = 'stories';
+function switchHudTab(tabName, forceExpand = true) {
+  currentHudTab = tabName;
+  document.querySelectorAll('.hud-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+  const listStories = document.getElementById('list-stories');
+  const listLandmarks = document.getElementById('list-landmarks');
+  if (listStories) listStories.classList.toggle('active', tabName === 'stories');
+  if (listLandmarks) listLandmarks.classList.toggle('active', tabName === 'landmarks');
+
+  const hudBody = document.getElementById('hud-body');
+  const toggleBtn = document.getElementById('hud-toggle-btn');
+  if (forceExpand && hudBody && hudBody.classList.contains('collapsed')) {
+    hudBody.classList.remove('collapsed');
+    if (toggleBtn) toggleBtn.textContent = '▾';
+  }
+}
+
+const questHud = document.getElementById('quest-hud');
+if (questHud) {
+  ['mousedown', 'touchstart', 'click'].forEach(evt => {
+    questHud.addEventListener(evt, e => e.stopPropagation(), { passive: true });
+  });
+}
+
+document.getElementById('tab-stories')?.addEventListener('click', () => {
+  switchHudTab('stories', true);
+  playBeep(560, 0.08);
+});
+document.getElementById('tab-landmarks')?.addEventListener('click', () => {
+  switchHudTab('landmarks', true);
+  playBeep(620, 0.08);
+});
+document.getElementById('hud-toggle-btn')?.addEventListener('click', () => {
+  const hudBody = document.getElementById('hud-body');
+  const toggleBtn = document.getElementById('hud-toggle-btn');
+  if (!hudBody) return;
+  const isCollapsed = hudBody.classList.toggle('collapsed');
+  if (toggleBtn) toggleBtn.textContent = isCollapsed ? '▸' : '▾';
+  playBeep(500, 0.07);
+});
+
+const bottomHintBtn = document.getElementById('bottom-task-hint');
+if (bottomHintBtn) {
+  ['mousedown', 'touchstart'].forEach(evt => {
+    bottomHintBtn.addEventListener(evt, e => e.stopPropagation(), { passive: true });
+  });
+  bottomHintBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const hudBody = document.getElementById('hud-body');
+    if (hudBody && hudBody.classList.contains('collapsed')) {
+      switchHudTab(currentHudTab, true);
+    } else {
+      switchHudTab(currentHudTab === 'stories' ? 'landmarks' : 'stories', true);
+    }
+    playBeep(600, 0.09);
+  });
+}
 
 window.addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -911,10 +1211,17 @@ window.addEventListener('keydown', e => {
   if (isModalOpen && e.code === 'ArrowLeft') {
     stepBackModal();
   }
-  if (e.code === 'Escape' && isModalOpen) closeModal();
+  if (e.code === 'Escape') {
+    const lb = document.getElementById('photo-lightbox');
+    if (lb && lb.style.display === 'flex') lb.style.display = 'none';
+    else if (isModalOpen) closeModal();
+  }
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
-window.addEventListener('mousedown', e => { if (e.target.tagName !== 'BUTTON') { dragging = true; px = e.clientX; py = e.clientY; } });
+window.addEventListener('mousedown', e => {
+  if (e.target.closest('button') || e.target.closest('#quest-hud') || e.target.closest('#story-modal')) return;
+  dragging = true; px = e.clientX; py = e.clientY;
+});
 window.addEventListener('mousemove', e => {
   if (!dragging || isModalOpen) return;
   camYaw -= (e.clientX - px) * 0.0055;
@@ -928,11 +1235,11 @@ if (isMobileOrTouch) {
   const mobileUI = document.createElement('div');
   mobileUI.id = 'mobile-controls';
   mobileUI.innerHTML = `
-    <div id="joy-base" style="position:fixed;left:20px;bottom:24px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,0.22);border:2px solid rgba(255,255,255,0.55);touch-action:none;z-index:9999;user-select:none;">
-      <div id="joy-knob" style="position:absolute;left:34px;top:34px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.85);pointer-events:none;"></div>
+    <div id="joy-base" style="position:fixed;left:20px;bottom:46px;width:106px;height:106px;border-radius:50%;background:rgba(255,255,255,0.22);border:2px solid rgba(255,255,255,0.55);touch-action:none;z-index:8800;user-select:none;">
+      <div id="joy-knob" style="position:absolute;left:32px;top:32px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.85);pointer-events:none;"></div>
     </div>
-    <button type="button" id="mob-interact" style="display:none;position:fixed;right:20px;bottom:104px;max-width:210px;padding:12px 16px;border-radius:24px;border:none;background:#26a69a;color:#fff;font-weight:bold;font-size:14px;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,0.4);z-index:9999;touch-action:manipulation;cursor:pointer;">Read Story</button>
-    <button type="button" id="mob-jump" style="position:fixed;right:20px;bottom:26px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(255,255,255,0.25);color:#fff;font-weight:bold;font-size:14px;touch-action:manipulation;z-index:9999;user-select:none;">Jump</button>
+    <button type="button" id="mob-interact" style="display:none;position:fixed;right:20px;bottom:122px;max-width:210px;padding:12px 16px;border-radius:24px;border:none;background:#26a69a;color:#fff;font-weight:bold;font-size:14px;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,0.4);z-index:8800;touch-action:manipulation;cursor:pointer;">Interact</button>
+    <button type="button" id="mob-jump" style="position:fixed;right:20px;bottom:46px;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(255,255,255,0.25);color:#fff;font-weight:bold;font-size:14px;touch-action:manipulation;z-index:8800;user-select:none;">Jump</button>
   `;
   document.body.appendChild(mobileUI);
 
@@ -949,7 +1256,7 @@ if (isMobileOrTouch) {
     for (const t of e.changedTouches) {
       if (t.identifier === joyTouchId) {
         const rect = joyBase.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, maxR = 38;
+        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, maxR = 36;
         let dx = t.clientX - cx, dy = t.clientY - cy;
         const dist = Math.hypot(dx, dy);
         if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
@@ -1021,46 +1328,14 @@ if (isMobileOrTouch) {
   renderer.domElement.addEventListener('touchcancel', endLook);
 }
 
-function updatePhotoDisplay() {
-  const pCol = document.getElementById('story-photo-col');
-  const vBtn = document.getElementById('view-photo-btn');
-  const thumb = document.getElementById('story-photo-thumb');
+function openLightbox(url, cap) {
+  if (!url) return;
+  const lb = document.getElementById('photo-lightbox');
   const lbImg = document.getElementById('lightbox-img');
   const lbCap = document.getElementById('lightbox-caption');
-
-  if (!currentPhotoList || currentPhotoList.length === 0) {
-    if (pCol) pCol.style.display = 'none';
-    if (vBtn) vBtn.style.display = 'none';
-    return;
-  }
-
-  const activePhoto = currentPhotoList[currentPhotoIdx % currentPhotoList.length];
-  if (thumb) {
-    thumb.src = activePhoto.url;
-    thumb.style.cursor = currentPhotoList.length > 1 ? 'pointer' : 'default';
-    thumb.title = currentPhotoList.length > 1 ? 'Click to switch photo' : '';
-  }
-  if (pCol) pCol.style.display = 'flex';
-  if (vBtn) {
-    vBtn.style.display = 'inline-block';
-    vBtn.textContent = currentPhotoList.length > 1
-      ? `Photo (${currentPhotoIdx + 1}/${currentPhotoList.length})`
-      : 'View Photo';
-  }
-  if (lbImg) {
-    lbImg.src = activePhoto.url;
-    lbImg.style.cursor = currentPhotoList.length > 1 ? 'pointer' : 'default';
-  }
-  if (lbCap) {
-    lbCap.textContent = activePhoto.cap || '';
-  }
-}
-
-function cyclePhoto() {
-  if (!currentPhotoList || currentPhotoList.length <= 1) return;
-  currentPhotoIdx = (currentPhotoIdx + 1) % currentPhotoList.length;
-  updatePhotoDisplay();
-  playBeep(660, 0.1);
+  if (lbImg) lbImg.src = url;
+  if (lbCap) lbCap.textContent = cap || '';
+  if (lb) lb.style.display = 'flex';
 }
 
 function showTopicMenu(item) {
@@ -1101,20 +1376,53 @@ function showTopicMenu(item) {
 function renderStoryPage() {
   if (!activePages.length) return;
   const bodyEl = document.getElementById('story-body');
-  const rawText = activePages[currentPage];
-  const lines = rawText.split('\n');
+  const inlineWrap = document.getElementById('story-inline-photo-wrap');
+  const inlineImg = document.getElementById('story-inline-photo');
+  const inlineCap = document.getElementById('story-inline-caption');
 
+  const pageData = activePages[currentPage];
   bodyEl.innerHTML = '';
-  if (lines.length > 1 && !lines[0].startsWith('•') && !lines[0].startsWith('"')) {
+  if (inlineWrap) inlineWrap.style.display = 'none';
+
+  if (typeof pageData === 'object' && pageData !== null && ('q' in pageData)) {
+    // 2-Page Q&A Dialogue Format for Story Fragments
+    const qBox = document.createElement('div');
+    qBox.className = 'dlg-turn player';
+    const qSpeaker = document.createElement('div');
+    qSpeaker.className = 'dlg-speaker';
+    qSpeaker.textContent = 'Player';
+    const qText = document.createElement('div');
+    qText.textContent = pageData.q;
+    qBox.append(qSpeaker, qText);
+
+    const aBox = document.createElement('div');
+    aBox.className = 'dlg-turn resident';
+    const aSpeaker = document.createElement('div');
+    aSpeaker.className = 'dlg-speaker';
+    aSpeaker.textContent = 'Resident';
+    const aText = document.createElement('div');
+    aText.textContent = `“${pageData.a}”`;
+    aBox.append(aSpeaker, aText);
+
+    bodyEl.append(qBox, aBox);
+  } else if (typeof pageData === 'object' && pageData !== null && ('heading' in pageData)) {
+    // Rich Landmark / Sketch Page
     const subEl = document.createElement('div');
-    subEl.textContent = lines[0];
-    subEl.style.cssText = 'color:#ffd54f;font-size:1.08rem;font-weight:700;margin-bottom:8px;letter-spacing:0.02em;';
+    subEl.textContent = pageData.heading;
+    subEl.style.cssText = 'color:#ffd54f;font-size:1.06rem;font-weight:700;margin-bottom:8px;';
     const mainEl = document.createElement('div');
-    mainEl.textContent = lines.slice(1).join('\n');
-    mainEl.style.cssText = 'color:#eef3f6;font-size:0.95rem;line-height:1.58;white-space:pre-line;';
+    mainEl.textContent = pageData.text;
+    mainEl.style.cssText = 'color:#eef3f6;font-size:0.95rem;line-height:1.62;white-space:pre-line;';
     bodyEl.append(subEl, mainEl);
+
+    if (pageData.inlinePhoto && inlineWrap && inlineImg) {
+      inlineImg.src = pageData.inlinePhoto;
+      inlineImg.onclick = () => openLightbox(pageData.inlinePhoto, pageData.inlineCap || pageData.heading);
+      if (inlineCap) inlineCap.textContent = pageData.inlineCap || '';
+      inlineWrap.style.display = 'block';
+    }
   } else {
-    bodyEl.textContent = rawText;
+    bodyEl.textContent = String(pageData);
   }
 
   const pageInd = document.getElementById('story-page-indicator');
@@ -1135,11 +1443,20 @@ function openModal(item) {
   isModalOpen = true;
   activeItem = item;
   currentPage = 0;
-  currentPhotoList = item.photoList || [];
-  currentPhotoIdx = 0;
+  currentPhotoUrl = item.photo || '';
+  currentPhotoCap = item.cap || item.title;
 
   document.getElementById('story-category').textContent = item.cat;
-  updatePhotoDisplay();
+
+  // Single photo on Landmarks (except Landmark 3), no photo on Story Fragments
+  const pCol = document.getElementById('story-photo-col');
+  const thumb = document.getElementById('story-photo-thumb');
+  if (item.photo && pCol && thumb) {
+    thumb.src = item.photo;
+    pCol.style.display = 'flex';
+  } else if (pCol) {
+    pCol.style.display = 'none';
+  }
 
   const topicsEl = document.getElementById('story-topics');
   const wrapEl = document.getElementById('story-content-wrap');
@@ -1162,15 +1479,24 @@ function openModal(item) {
   if (mobBtn) mobBtn.style.display = 'none';
   playBeep(520, 0.2);
 
-  if (!collected.has(item.id)) {
-    collected.add(item.id);
+  // Track completion separately for Story Fragments (6) and Landmarks (6)
+  const targetSet = item.group === 'story' ? collectedStories : collectedLandmarks;
+  if (!targetSet.has(item.id)) {
+    targetSet.add(item.id);
     item.ring.material.color.setHex(0x546e7a);
-    item.ring.material.opacity = 0.45;
+    item.ring.material.opacity = 0.42;
     item.ring.scale.set(1, 1, 1);
+
     const li = document.getElementById(item.id);
-    if (li) { li.classList.add('collected'); li.textContent = li.textContent.replace('○', '✔'); }
-    const qc = document.getElementById('quest-count');
-    if (qc) qc.textContent = `${collected.size} / ${interactables.length}`;
+    if (li) {
+      li.classList.add('collected');
+      li.textContent = li.textContent.replace('○', '✔');
+    }
+
+    const sc = document.getElementById('story-count');
+    const lc = document.getElementById('landmark-count');
+    if (sc) sc.textContent = `(${collectedStories.size}/6)`;
+    if (lc) lc.textContent = `(${collectedLandmarks.size}/6)`;
   }
 }
 
@@ -1206,8 +1532,10 @@ function closeModal() {
   activePages = [];
   document.getElementById('story-modal').style.display = 'none';
   const cb = document.getElementById('completion-banner');
-  if (cb && collected.size === interactables.length && !cb.dataset.shown) {
-    cb.dataset.shown = 'true'; cb.style.display = 'block';
+  const totalDone = collectedStories.size + collectedLandmarks.size;
+  if (cb && totalDone === interactables.length && !cb.dataset.shown) {
+    cb.dataset.shown = 'true';
+    cb.style.display = 'block';
   }
 }
 
@@ -1223,15 +1551,8 @@ bindTap('next-story-btn', advanceOrCloseModal);
 bindTap('close-story-btn', closeModal);
 bindTap('continue-btn', () => { document.getElementById('completion-banner').style.display = 'none'; });
 bindTap('start-btn', () => { document.getElementById('intro-screen').style.display = 'none'; initAudio(); });
-
-// Click thumbnail to switch photo directly; click button to open Lightbox; click Lightbox image to switch photo
-bindTap('story-photo-thumb', cyclePhoto);
-bindTap('lightbox-img', cyclePhoto);
-bindTap('view-photo-btn', () => {
-  if (!currentPhotoList || currentPhotoList.length === 0) return;
-  updatePhotoDisplay();
-  document.getElementById('photo-lightbox').style.display = 'flex';
-});
+bindTap('story-photo-thumb', () => openLightbox(currentPhotoUrl, currentPhotoCap));
+bindTap('view-photo-btn', () => openLightbox(currentPhotoUrl, currentPhotoCap));
 bindTap('close-lightbox-btn', () => { document.getElementById('photo-lightbox').style.display = 'none'; });
 
 function hitWall(nx, nz) {
@@ -1248,7 +1569,8 @@ function animate() {
   const pulseScale = 1 + Math.sin(t * 3.2) * 0.12;
   const pulseOpacity = 0.68 + Math.sin(t * 3.2) * 0.22;
   for (const item of interactables) {
-    if (!collected.has(item.id)) {
+    const done = item.group === 'story' ? collectedStories.has(item.id) : collectedLandmarks.has(item.id);
+    if (!done) {
       item.ring.scale.set(pulseScale, pulseScale, 1);
       item.ring.material.opacity = pulseOpacity;
     }
@@ -1272,29 +1594,23 @@ function animate() {
   });
 
   if (!isModalOpen) {
+    // Story Fragment 3 NPCs walking the stadium loop
     const ga = t * 0.22;
     gmas.position.set(-54 + Math.cos(ga) * 13, 0.15, -34 + Math.sin(ga) * 7.5);
     gmas.rotation.y = -ga;
     animatePersonStride(g1, t * 6.5, true);
     animatePersonStride(g2, t * 6.5 + 1.4, true);
-    stadTarget.pos.set(gmas.position.x, 1, gmas.position.z);
-    stadTarget.ring.position.set(gmas.position.x, 0.18, gmas.position.z);
+    stadStoryNode.pos.set(gmas.position.x, 1, gmas.position.z);
+    stadStoryNode.ring.position.set(gmas.position.x, 0.18, gmas.position.z);
 
-    if (player.position.distanceToSquared(kids.position) > 22) {
-      const cycle = (t * 0.16) % 1;
-      const kz = -31.5 + cycle * 7.5;
-      const ky = Math.max(0, (1 - cycle / 0.2) * 0.36);
-      const kx = -6 + Math.sin(cycle * Math.PI * 2) * 0.8;
-      kids.position.set(kx, ky, kz);
-      kids.rotation.y = 0;
-      animatePersonStride(k1, t * 7.5, true);
-      animatePersonStride(k2, t * 7.5 + 1.3, true);
-      kidsTarget.pos.set(kx, 1, kz);
-      kidsTarget.ring.position.set(kx, 0.16, kz);
-    } else {
-      animatePersonStride(k1, 0, false);
-      animatePersonStride(k2, 0, false);
-    }
+    // Ambient school kids animation
+    const cycle = (t * 0.16) % 1;
+    const kz = -31.5 + cycle * 7.5;
+    const ky = Math.max(0, (1 - cycle / 0.2) * 0.36);
+    const kx = -6 + Math.sin(cycle * Math.PI * 2) * 0.8;
+    kids.position.set(kx, ky, kz);
+    animatePersonStride(k1, t * 7.5, true);
+    animatePersonStride(k2, t * 7.5 + 1.3, true);
 
     const fwd = new THREE.Vector3(Math.sin(camYaw), 0, Math.cos(camYaw));
     const right = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
@@ -1339,16 +1655,17 @@ function animate() {
   const prompt = document.getElementById('interact-prompt');
   const mobBtn = document.getElementById('mob-interact');
   if (nearest && !isModalOpen) {
+    const labelPrefix = nearest.group === 'story' ? 'Talk:' : 'Inspect:';
     if (isMobileOrTouch) {
       if (prompt) prompt.style.display = 'none';
       if (mobBtn) {
         mobBtn.style.display = 'block';
-        mobBtn.textContent = `View: ${nearest.title}`;
+        mobBtn.textContent = `${labelPrefix} ${nearest.title}`;
       }
     } else {
       if (prompt) {
         prompt.style.display = 'block';
-        prompt.innerHTML = `<kbd>E</kbd> ${nearest.title}`;
+        prompt.innerHTML = `<kbd>E</kbd> ${labelPrefix} ${nearest.title}`;
       }
       if (mobBtn) mobBtn.style.display = 'none';
     }
