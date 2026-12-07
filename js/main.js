@@ -710,7 +710,7 @@ const k1 = makePerson(0x2e5b88, 0x3e2723, 0.72, false, false, 0xd9534f); k1.posi
 const k2 = makePerson(0xad536a, 0xc9a85c, 0.70, false, true, 0x3b7a57); k2.position.x = 0.55;
 const bubble = new THREE.Sprite(
   new THREE.SpriteMaterial({
-    map: makeTextTex('"I really wanna some ice cream later"', 'rgba(245,248,250,0.92)', '#1c252c', 680, 96, 26),
+    map: makeTextTex('"I really wanna some ice cream later..."', 'rgba(245,248,250,0.92)', '#1c252c', 680, 96, 26),
     transparent: true
   })
 );
@@ -816,7 +816,7 @@ addNode({
   title: 'Medical Services',
   pages: [
     { speaker: 'Player', line: 'Is it easy to access medical services here?' },
-    { speaker: 'Resident', line: 'Everything is quite close. There is a pharmacy on the first floor of a building near Mega, and doctors on the second floor. My doctor is here too.' },
+    { speaker: 'Resident', line: 'Everything is quite close. There is a pharmacy on the first floor of a building near Mego, and doctors on the second floor. My doctor is here too.' },
     { speaker: 'Player', line: 'What about larger medical centres?' },
     { speaker: 'Resident', line: 'There is an outpatient clinic in Bolderāja. So, overall, everything is fine.' }
   ]
@@ -1011,22 +1011,22 @@ addNode({
       label: '6. Local Memory & Sketches',
       pages: [
         {
-          heading: 'Sketch I · Stadium Walking Loop & Coastal Air',
-          text: 'Field sketch and visual memory around the Daugavgrīva stadium track, where older residents and young athletes share the same neighbourhood path.',
+          heading: 'Sketch I · Stadium Walking Loop & Education',
+          text: 'Field sketch and visual memory around the Daugavgrīva stadium track, where older residents and young athletes share the same neighbourhood path. In addition, one kindergarten was closed due to declining birth rates here.',
           inlinePhoto: './photos/story1.jpg',
           inlineCap: 'Local Memory & Sketch 1 / 3 — Stadium Field Observation'
         },
         {
           heading: 'Sketch II · Everyday Crossroads at Mego',
-          text: 'Field sketch capturing the lively street corner outside Mego and Omniva, where neighbours meet daily.',
+          text: 'Field sketch capturing the lively street corner outside Mego and Maxima, where most neighbours do grocery and meet daily.',
           inlinePhoto: './photos/story2.jpg',
-          inlineCap: 'Local Memory & Sketch 2 / 3 — Mego Corner & Daily Life'
+          inlineCap: 'Local Memory & Sketch 2 / 3 — Mego Corner & Living quality'
         },
         {
-          heading: 'Sketch III · West Park & Quiet Courtyards',
-          text: 'Field sketch of the green park and playground west of Mego, sheltered beneath mature trees beside the brown apartment blocks.',
+          heading: 'Sketch III · Daily One-route life around Western Park',
+          text: 'Field sketch of daily route of local elderly people in Daugavgrīva. Starting from the brown apartment blocks, they usually walk along the green park and playground west of Mego, and stop at medical center to see a doctor.',
           inlinePhoto: './photos/story3.jpg',
-          inlineCap: 'Local Memory & Sketch 3 / 3 — West Park & Playground'
+          inlineCap: 'Local Memory & Sketch 3 / 3 — West Park & Routine Life'
         }
       ]
     }
@@ -1091,7 +1091,7 @@ addNode({
   r: 5.5,
   cat: 'LANDMARK 6 / 6 · EDUCATION & SPORTS BASE',
   title: 'Rīgas Daugavgrīvas School & Stadium',
-  photo: './photos/stadium_sign.jpg',
+  photo: './photos/school.png',
   cap: 'Rīgas Daugavgrīvas Pamatskola & RFS Sporta Bāze "Daugavgrīva"',
   pages: [
     {
