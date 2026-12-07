@@ -748,13 +748,6 @@ function makeBus() {
 const busEastbound = makeBus();
 const busWestbound = makeBus(); busWestbound.rotation.y = Math.PI;
 
-/**
- * Helper to register both Story Fragments (group: 'story') and Landmarks (group: 'landmark')
- * Pages can be:
- * - Single-speaker turn: { speaker: 'Player' | 'Resident', line: '...' }
- * - Rich block: { heading: '...', text: '...', inlinePhoto: '...', inlineCap: '...' }
- * - Plain string
- */
 function addNode({ id, group, mesh, x, z, r, cat, title, pages, photo = null, cap = '', topics = null }) {
   const ringColor = group === 'story' ? 0xffd54f : 0x80cbc4;
   const ring = new THREE.Mesh(
@@ -784,10 +777,10 @@ function addNode({ id, group, mesh, x, z, r, cat, title, pages, photo = null, ca
 }
 
 // =========================================================================
-// GROUP A: 6 NPC STORY FRAGMENTS (NO PHOTOS, 1 SPEAKER PER PAGE = 4 PAGES)
+// GROUP A: 6 NPC STORY FRAGMENTS (EXACT VERBATIM TEXT FROM info.doc, 1 SPEAKER/PAGE)
 // =========================================================================
 
-// Story Fragment 1 — Abandoned Kindergarten
+// Story Fragment 1 - Abandoned Kindergarten
 const npcStory1 = makePerson(0x6d4c41, 0xeceff1, 1, false, true);
 npcStory1.position.set(22.2, 0, -13.4);
 npcStory1.rotation.y = Math.PI;
@@ -801,14 +794,14 @@ addNode({
   cat: 'STORY FRAGMENT 1 / 6 · RESIDENT DIALOGUE',
   title: 'Abandoned Kindergarten',
   pages: [
-    { speaker: 'Player', line: 'Why was this kindergarten closed?' },
-    { speaker: 'Resident', line: 'There are simply fewer children now. This used to be a special kindergarten for speech therapy. My own children went here when they were little, my daughter later worked here, and my granddaughter also attended this school.' },
-    { speaker: 'Player', line: 'What do you think of its closure?' },
-    { speaker: 'Resident', line: 'It’s really sad. As you can see, the building is still in good condition, yet it has been left unused. It feels like a great loss for the neighbourhood.' }
+    { speaker: 'Player', line: 'Do you know anything about this abandoned kindergarten?' },
+    { speaker: 'Resident', line: 'It used to be a specialised speech therapy kindergarten. My children attended it, my daughter worked there as a teacher, and my granddaughter went there too.' },
+    { speaker: 'Player', line: 'Why was it closed?' },
+    { speaker: 'Resident', line: 'They said there were not enough children. I think it was a great loss for our neighbourhood. It was a very good kindergarten.' }
   ]
 });
 
-// Story Fragment 2 — Medical Services (Resident standing directly outside the clinic forecourt)
+// Story Fragment 2 - Medical Services (Standing directly outside the clinic forecourt)
 const npcStory2 = makePerson(0x37474f, 0xb0bec5, 1, false, false);
 npcStory2.position.set(-34.5, 0, -11.6);
 npcStory2.rotation.y = Math.PI;
@@ -822,14 +815,14 @@ addNode({
   cat: 'STORY FRAGMENT 2 / 6 · RESIDENT DIALOGUE',
   title: 'Medical Services',
   pages: [
-    { speaker: 'Player', line: 'Is it easy to see a doctor here?' },
-    { speaker: 'Resident', line: 'Yes, it’s quite convenient. There is a pharmacy on the ground floor, and general practitioners are on the second floor.' },
-    { speaker: 'Player', line: 'What about larger hospitals?' },
-    { speaker: 'Resident', line: 'For more specialised care, we have to go to Bolderāja, where there is a larger clinic.' }
+    { speaker: 'Player', line: 'Is it easy to access medical services here?' },
+    { speaker: 'Resident', line: 'Everything is quite close. There is a pharmacy on the first floor of a building near Mega, and doctors on the second floor. My doctor is here too.' },
+    { speaker: 'Player', line: 'What about larger medical centres?' },
+    { speaker: 'Resident', line: 'There is an outpatient clinic in Bolderāja. So, overall, everything is fine.' }
   ]
 });
 
-// Story Fragment 3 — A Neighbourhood We Love
+// Story Fragment 3 - A Neighbourhood We Love
 const gmas = new THREE.Group();
 const g1 = makePerson(0x546e7a, 0xeceff1, 1, false, true); g1.position.x = -0.45;
 const g2 = makePerson(0x795548, 0xcfd8dc, 1, false, false); g2.position.x = 0.45;
@@ -845,14 +838,14 @@ const stadStoryNode = addNode({
   cat: 'STORY FRAGMENT 3 / 6 · RESIDENT DIALOGUE',
   title: 'A Neighbourhood We Love',
   pages: [
-    { speaker: 'Player', line: 'How long have you lived in Daugavgrīva, and how do you feel about living here?' },
-    { speaker: 'Resident', line: 'I’ve lived here since 1968. It’s a very good neighbourhood—everyone here loves it. The sea is close, and we often go there for walks.' },
-    { speaker: 'Player', line: 'Do people from other parts of Riga come here?' },
-    { speaker: 'Resident', line: 'Yes, especially in summer. Many people come from the city centre to walk along the new promenade.' }
+    { speaker: 'Player', line: 'What do you like most about living in Daugavgrīva?' },
+    { speaker: 'Resident', line: 'We love our neighbourhood. We are proud of it. Many people here enjoy walking by the sea.' },
+    { speaker: 'Player', line: 'Do people from other neighbourhoods come here too?' },
+    { speaker: 'Resident', line: 'Of course! We have a nice promenade now. In summer, many people come here from the city.' }
   ]
 });
 
-// Story Fragment 4 — A Neighbourhood Within a Neighbourhood
+// Story Fragment 4 - A Neighbourhood Within a Neighbourhood
 const w1 = makePerson(0x37474f, 0x1b1614, 1, false, true); w1.position.set(-88.5, 0, -23.2);
 const w2 = makePerson(0x5c6bc0, 0xe6c35c, 1, false, true); w2.position.set(-90.0, 0, -23.2);
 addNode({
@@ -865,14 +858,14 @@ addNode({
   cat: 'STORY FRAGMENT 4 / 6 · RESIDENT DIALOGUE',
   title: 'Neighbourhood Within a Neighbourhood',
   pages: [
-    { speaker: 'Player', line: 'What is everyday life like here?' },
-    { speaker: 'Resident', line: 'I’ve lived here for 48 years. We have everything we need right here—shops, services, and friendly neighbours. When I went to central Riga on a Sunday, the streets were completely empty. Here, you always see people walking around.' },
-    { speaker: 'Player', line: 'Would you consider moving to the city centre?' },
-    { speaker: 'Resident', line: 'Not at all. Life here is lively and comfortable, so there’s no reason to leave.' }
+    { speaker: 'Player', line: 'Have you ever considered moving closer to the city centre?' },
+    { speaker: 'Resident', line: 'Why would I? Once, my friend and I went to the city centre on a Sunday. It was completely empty.' },
+    { speaker: 'Player', line: 'Do you prefer living here?' },
+    { speaker: 'Resident', line: 'Yes. At least people walk around here. We have many shops, and the people are nice. We are satisfied.' }
   ]
 });
 
-// Story Fragment 5 — Memories of the Naval Base
+// Story Fragment 5 - Memories of the Naval Base
 const npcStory5 = makePerson(0x455a64, 0xeceff1, 1, false, false);
 npcStory5.position.set(66.0, 0, -13.2);
 npcStory5.rotation.y = Math.PI;
@@ -886,14 +879,14 @@ addNode({
   cat: 'STORY FRAGMENT 5 / 6 · RESIDENT DIALOGUE',
   title: 'Memories of the Naval Base',
   pages: [
-    { speaker: 'Player', line: 'What was this area like during the Soviet period?' },
-    { speaker: 'Resident', line: 'It was a naval base, and there was a checkpoint at the old bridge.' },
-    { speaker: 'Player', line: 'What do you remember most from that time?' },
-    { speaker: 'Resident', line: 'Many girls used to come here from central Riga for dances, hoping to meet sailors.' }
+    { speaker: 'Player', line: 'Has Daugavgrīva always looked like this?' },
+    { speaker: 'Resident', line: 'No, everything was different back then. There used to be a naval base here, and a checkpoint on the old bridge.' },
+    { speaker: 'Player', line: 'What was life like at that time?' },
+    { speaker: 'Resident', line: 'Girls from Riga used to come here to dances and to look for husbands. There were many sailors here.' }
   ]
 });
 
-// Story Fragment 6 — Changing Street Names
+// Story Fragment 6 - Changing Street Names
 const grandma = makePerson(0x6a3d7a, 0xcfd8dc, 1, true, true);
 grandma.position.set(-136.7, 0.1, -39);
 grandma.rotation.y = Math.PI / 2;
@@ -907,10 +900,10 @@ addNode({
   cat: 'STORY FRAGMENT 6 / 6 · RESIDENT DIALOGUE',
   title: 'Changing Street Names',
   pages: [
-    { speaker: 'Player', line: 'How do you feel about the renaming of streets named after Russian writers?' },
-    { speaker: 'Resident', line: 'What can we really do about it? Nobody asked us anyway.' },
-    { speaker: 'Player', line: 'Did it affect your daily life?' },
-    { speaker: 'Resident', line: 'Not really. Even if the name changes, people still call it Gogoļa Street in everyday life.' }
+    { speaker: 'Player', line: 'How do you feel about the renaming of streets that were named after Russian writers?' },
+    { speaker: 'Resident', line: 'I am quite calm about it. Why should I get upset? Does anyone ask us?' },
+    { speaker: 'Player', line: 'Do you use the new street names?' },
+    { speaker: 'Resident', line: 'They renamed Gogoļa Street, but we still call it Gogoļa Street anyway.' }
   ]
 });
 
@@ -933,11 +926,11 @@ addNode({
   pages: [
     {
       heading: '2026 Closure & Institutional Reorganization',
-      text: 'In February 2026, the Riga City Council approved the closure of Riga Preschool No. 8 in Daugavgrīva as part of a broader reorganization of municipal kindergartens, merging it with Riga Preschool No. 197 (Birzes iela 44) by August 31, 2026.\n\nOfficials cited declining child enrollment, underused building capacity, and the need to optimize financial resources.'
+      text: 'In February 2026, Riga City Council approved the closure and reorganisation of several preschool institutions due to declining birth rates, decreasing enrolment and increasing maintenance costs. Among the affected institutions was Riga Preschool No. 8 in Daugavgrīva, whose educational programmes were scheduled to be transferred to Riga Preschool No. 197 on 31 August 2026.'
     },
     {
       heading: 'Specialized Speech Therapy Heritage & Civic Debate',
-      text: 'The institution operated across two sites: Birzes iela 44 and Parādes iela 24A—the latter housing specialized groups for children with speech disorders.\n\nWhile the municipality assured that no children or staff would lose placements, local residents and a public petition on ManaBalss.lv raised concerns over reduced accessibility and the loss of specialized early-childhood care.'
+      text: 'Located at Parādes iela 24A, Riga Preschool Educational Institution No. 8 was a municipal specialised preschool supporting children with speech and language disorders, intellectual disabilities and mixed developmental disorders.\n\nA citizens’ initiative on ManaBalss.lv called for the preservation of Preschool No. 8 and Saulstariņi preschool in Bolderāja to maintain a stable environment for children with developmental difficulties.'
     }
   ]
 });
@@ -957,11 +950,11 @@ addNode({
   pages: [
     {
       heading: 'Bolderāja Healthcare & Social Housing Complex (2020)',
-      text: 'Healthcare accessibility in Daugavgrīva has been reshaped by service consolidation toward neighbouring Bolderāja. On July 14, 2020, a new municipal complex at Mežrozīšu iela 43 opened, combining social housing with a modern outpatient health centre.\n\nIt merged three former branches of the Bolderāja health centre—including Slimnīcas iela 2 and Slimnīcas iela 1A in Daugavgrīva—to improve building accessibility and expand diagnostics.'
+      text: 'On 14 July 2020, the Bolderāja branch of Riga Health Centre began operating in a newly constructed building at Mežrozīšu iela 43, bringing together services previously provided at Kapteiņu iela 7, Slimnīcas iela 2–1A, and Mežrozīšu iela 22.\n\nThe 4,000 m² medical centre—part of a 12,832 m² municipal complex combining healthcare, social housing and social assistance—serves residents of Daugavgrīva, Bolderāja, Buļļi, Vakarbuļļi, Voleri and Krēmeri.'
     },
     {
-      heading: 'Slimnīcas iela 2 Transformation & Closure',
-      text: 'Following the opening of the Bolderāja facility, the former clinic at Slimnīcas iela 2 was restructured into a rehabilitation centre offering physical therapy, massage, and hydrotherapy—while patients requiring family doctors or diagnostics had to travel to Bolderāja.\n\nBecause of structural limitations at Slimnīcas iela 2, the centre announced its final closure on October 10, transferring remaining services and patients to Bolderāja.'
+      heading: 'Former Daugavgrīva Medical Centre (Slimnīcas iela 2)',
+      text: 'Operations at Slimnīcas iela 2 were interrupted at the beginning of the COVID-19 pandemic. In 2022, it reopened as the Daugavgrīva Service Centre, providing rehabilitation and physical medicine services closer to residents’ homes.\n\nHowever, the official Riga Health Centre website now announces its closure from 10 October and directs patients to the Bolderāja branch instead.'
     }
   ]
 });
@@ -1064,7 +1057,7 @@ addNode({
   ]
 });
 
-// Landmark 5 — Villa District (with automatic filename/extension fallback for redvila.jpg)
+// Landmark 5 — Villa District
 addNode({
   id: 'lm-villa',
   group: 'landmark',
@@ -1123,7 +1116,6 @@ let walkCycle = 0;
 const collectedStories = new Set();
 const collectedLandmarks = new Set();
 
-// Smart photo loader: automatically retries common spelling/extension variants (e.g. redvila vs redvilla, .JPG, .png)
 function setSmartImageSrc(imgEl, primaryUrl, onResolved = null) {
   if (!imgEl || !primaryUrl) return;
   const base = primaryUrl.replace(/\.[^/.]+$/, '');
@@ -1197,12 +1189,12 @@ document.getElementById('hud-toggle-btn')?.addEventListener('click', () => {
   playBeep(500, 0.07);
 });
 
-const bottomHintBtn = document.getElementById('bottom-task-hint');
-if (bottomHintBtn) {
+const topHintBtn = document.getElementById('bottom-task-hint');
+if (topHintBtn) {
   ['mousedown', 'touchstart'].forEach(evt => {
-    bottomHintBtn.addEventListener(evt, e => e.stopPropagation(), { passive: true });
+    topHintBtn.addEventListener(evt, e => e.stopPropagation(), { passive: true });
   });
-  bottomHintBtn.addEventListener('click', e => {
+  topHintBtn.addEventListener('click', e => {
     e.stopPropagation();
     const hudBody = document.getElementById('hud-body');
     if (hudBody && hudBody.classList.contains('collapsed')) {
@@ -1247,11 +1239,11 @@ if (isMobileOrTouch) {
   const mobileUI = document.createElement('div');
   mobileUI.id = 'mobile-controls';
   mobileUI.innerHTML = `
-    <div id="joy-base" style="position:fixed;left:20px;bottom:46px;width:106px;height:106px;border-radius:50%;background:rgba(255,255,255,0.22);border:2px solid rgba(255,255,255,0.55);touch-action:none;z-index:8800;user-select:none;">
+    <div id="joy-base" style="position:fixed;left:20px;bottom:24px;width:106px;height:106px;border-radius:50%;background:rgba(255,255,255,0.22);border:2px solid rgba(255,255,255,0.55);touch-action:none;z-index:8800;user-select:none;">
       <div id="joy-knob" style="position:absolute;left:32px;top:32px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.85);pointer-events:none;"></div>
     </div>
-    <button type="button" id="mob-interact" style="display:none;position:fixed;right:20px;bottom:122px;max-width:210px;padding:12px 16px;border-radius:24px;border:none;background:#26a69a;color:#fff;font-weight:bold;font-size:14px;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,0.4);z-index:8800;touch-action:manipulation;cursor:pointer;">Interact</button>
-    <button type="button" id="mob-jump" style="position:fixed;right:20px;bottom:46px;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(255,255,255,0.25);color:#fff;font-weight:bold;font-size:14px;touch-action:manipulation;z-index:8800;user-select:none;">Jump</button>
+    <button type="button" id="mob-interact" style="display:none;position:fixed;right:20px;bottom:102px;max-width:210px;padding:12px 16px;border-radius:24px;border:none;background:#26a69a;color:#fff;font-weight:bold;font-size:14px;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,0.4);z-index:8800;touch-action:manipulation;cursor:pointer;">Interact</button>
+    <button type="button" id="mob-jump" style="position:fixed;right:20px;bottom:24px;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);background:rgba(255,255,255,0.25);color:#fff;font-weight:bold;font-size:14px;touch-action:manipulation;z-index:8800;user-select:none;">Jump</button>
   `;
   document.body.appendChild(mobileUI);
 
@@ -1397,7 +1389,6 @@ function renderStoryPage() {
   if (inlineWrap) inlineWrap.style.display = 'none';
 
   if (typeof pageData === 'object' && pageData !== null && ('speaker' in pageData)) {
-    // 1 Speaker per Page (4 pages total for a 4-line dialogue)
     const isResident = pageData.speaker === 'Resident';
     const turnBox = document.createElement('div');
     turnBox.className = isResident ? 'dlg-turn resident' : 'dlg-turn player';
@@ -1410,7 +1401,6 @@ function renderStoryPage() {
     turnBox.append(speakerEl, lineEl);
     bodyEl.appendChild(turnBox);
   } else if (typeof pageData === 'object' && pageData !== null && ('heading' in pageData)) {
-    // Rich Landmark / Sketch Page
     const subEl = document.createElement('div');
     subEl.textContent = pageData.heading;
     subEl.style.cssText = 'color:#ffd54f;font-size:1.06rem;font-weight:700;margin-bottom:8px;';
@@ -1596,7 +1586,6 @@ function animate() {
   });
 
   if (!isModalOpen) {
-    // Story Fragment 3 NPCs walking the stadium loop
     const ga = t * 0.22;
     gmas.position.set(-54 + Math.cos(ga) * 13, 0.15, -34 + Math.sin(ga) * 7.5);
     gmas.rotation.y = -ga;
@@ -1605,7 +1594,6 @@ function animate() {
     stadStoryNode.pos.set(gmas.position.x, 1, gmas.position.z);
     stadStoryNode.ring.position.set(gmas.position.x, 0.18, gmas.position.z);
 
-    // Ambient school kids animation
     const cycle = (t * 0.16) % 1;
     const kz = -31.5 + cycle * 7.5;
     const ky = Math.max(0, (1 - cycle / 0.2) * 0.36);
