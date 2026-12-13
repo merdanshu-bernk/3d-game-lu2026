@@ -933,17 +933,17 @@ addNode({
   ]
 });
 
-// Story Fragment 2 - Medical Services (Outside the 1F Pharmacy / 2F Doctors building at X = -85.5)
+// Story Fragment 2 - Medical Services (In front of Medicīnas Centrs Aptieka at X = -33.5, Z = -8.5)
 const npcStory2 = makePerson(0x37474f, 0xb0bec5, 1, false, false);
-npcStory2.position.set(-85.5, 0, -23.0);
-npcStory2.rotation.y = 0;
+npcStory2.position.set(-33.5, 0, -8.5);
+npcStory2.rotation.y = Math.PI;
 addNode({
   id: 'story-2',
   group: 'story',
   mesh: npcStory2,
-  x: -85.5,
-  z: -23.0,
-  r: 4.6,
+  x: -33.5,
+  z: -8.5,
+  r: 4.5,
   cat: 'STORY FRAGMENT 2 / 6 · RESIDENT DIALOGUE',
   title: 'Medical Services',
   pages: [
