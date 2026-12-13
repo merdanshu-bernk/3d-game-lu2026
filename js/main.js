@@ -390,7 +390,8 @@ function createBusShelter(x, z, stopName) {
   scene.add(g);
   createBusStopPole(x + 2.3, z + 0.4, stopName, Math.PI);
 }
-createBusShelter(-81, -24.5, 'Zviņu\niela');
+// Bus shelter stands independently on the open clearing next to the tree (X = -75, Z = -24.5)
+createBusShelter(-75.0, -24.5, 'Zviņu\niela');
 
 // =========================================================================
 // 6. SOUTH SIDE SEQUENCE
@@ -562,28 +563,30 @@ function createDetachedHouse(x, z, style, fenceType = 'white') {
 ].forEach(([vx, vz, st, fn]) => createDetachedHouse(vx, vz, st, fn));
 
 // =========================================================================
-// 8. NORTH SIDE WEST OF ZVIŅU IELA (MEGO + 1F PHARMACY / 2F DOCTORS + SCHOOL)
+// 8. NORTH SIDE WEST OF ZVIŅU IELA (MEGO + PHARMACY/DOCTORS SHIFTED WEST TOWARD PLĒKSNES IELA)
 // =========================================================================
+// Mego shifted west toward Plēksnes iela (X = -102, spanning -111 to -93)
 const megoSideMat = new THREE.MeshLambertMaterial({ color: 0xb0533c });
 const megoFrontMat = makeShopFrontMat('#b0533c', '#1b4f9c');
-addBox(-98, 3.8, -30, 18, 7.6, 12, [megoSideMat, megoSideMat, megoSideMat, megoSideMat, megoFrontMat, megoSideMat]);
-addSign(-94, 6.85, -23.8, 6.5, 1.7, makeTextTex('mego', '#1b4f9c', '#f5c518', 256, 128, 72));
-addBox(-98, 1.4, -23.92, 3.4, 2.7, 0.14, glassDoorMat, false);
-addBox(-98, 1.4, -23.86, 0.12, 2.7, 0.18, frameMat, false);
-addBox(-98, 2.85, -23.4, 4.4, 0.16, 1.1, new THREE.MeshLambertMaterial({ color: 0x1b4f9c }), false);
+addBox(-102, 3.8, -30, 18, 7.6, 12, [megoSideMat, megoSideMat, megoSideMat, megoSideMat, megoFrontMat, megoSideMat]);
+addSign(-98, 6.85, -23.8, 6.5, 1.7, makeTextTex('mego', '#1b4f9c', '#f5c518', 256, 128, 72));
+addBox(-102, 1.4, -23.92, 3.4, 2.7, 0.14, glassDoorMat, false);
+addBox(-102, 1.4, -23.86, 0.12, 2.7, 0.18, frameMat, false);
+addBox(-102, 2.85, -23.4, 4.4, 0.16, 1.1, new THREE.MeshLambertMaterial({ color: 0x1b4f9c }), false);
 
-// Two-Story Building Next to Mego: 1st Floor Pharmacy, 2nd Floor Doctors
+// Two-Story Building Next to Mego: 1st Floor Pharmacy, 2nd Floor Doctors (X = -85.5, spanning -92.25 to -78.75)
 const pharmSideMat = new THREE.MeshLambertMaterial({ color: 0xcfd8dc });
 const pharmFrontMat = makePharmacyDoctorsFrontMat();
-addBox(-81, 4.1, -30, 13.5, 8.2, 11.5, [pharmSideMat, pharmSideMat, pharmSideMat, pharmSideMat, pharmFrontMat, pharmSideMat]);
-addBox(-81, 8.3, -30, 14.0, 0.24, 12.0, matRoof, false);
-addSign(-74.1, 3.4, -25.0, 1.2, 1.2, makeTextTex('✚', '#1b6e43', '#ffffff', 128, 128, 78), Math.PI / 2);
-addSign(-81, 7.2, -24.15, 11.5, 1.15, makeTextTex('2. STĀVS · ĀRSTI / DOCTORS', '#1f4e78', '#ffffff', 512, 64, 28));
-addSign(-81, 3.6, -24.15, 11.5, 1.15, makeTextTex('1. STĀVS · APTIEKA / PHARMACY', '#1b6e43', '#ffffff', 512, 64, 28));
+addBox(-85.5, 4.1, -30, 13.5, 8.2, 11.5, [pharmSideMat, pharmSideMat, pharmSideMat, pharmSideMat, pharmFrontMat, pharmSideMat]);
+addBox(-85.5, 8.3, -30, 14.0, 0.24, 12.0, matRoof, false);
+addSign(-78.6, 3.4, -25.0, 1.2, 1.2, makeTextTex('✚', '#1b6e43', '#ffffff', 128, 128, 78), Math.PI / 2);
+addSign(-85.5, 7.2, -24.15, 11.5, 1.15, makeTextTex('2. STĀVS · ĀRSTI / DOCTORS', '#1f4e78', '#ffffff', 512, 64, 28));
+addSign(-85.5, 3.6, -24.15, 11.5, 1.15, makeTextTex('1. STĀVS · APTIEKA / PHARMACY', '#1b6e43', '#ffffff', 512, 64, 28));
 
-addBox(-96, 0.05, -45, 22, 0.1, 16, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
+// Courtyard behind Mego / Pharmacy
+addBox(-97, 0.05, -45, 24, 0.1, 16, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
 
-// Full Green Park & Playground West of Mego (X = -134, Z = -40)
+// Full Green Park & Playground West of Plēksnes iela (X = -134, Z = -40)
 addBox(-134, 0.05, -40, 30, 0.1, 22, new THREE.MeshLambertMaterial({ color: 0x456347 }), false);
 addBox(-132, 0.07, -39, 14, 0.14, 11, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
 const barMat = new THREE.MeshLambertMaterial({ color: 0xcfd8dc });
@@ -739,7 +742,7 @@ function spawnTree(tx, tz, type = 'green') {
   [7, -3, 'yellow'], [5, -8, 'green'], [2, -2, 'dead'], [8, -10, 'yellow'], [1, -9, 'green'], [4, -11, 'dead'],
   [-14, -11, 'yellow'], [-29, -11, 'green'], [-48, -11, 'dead'], [-69, -11, 'yellow'], [-85, -11, 'green'],
   [11, -25, 'yellow'], [13, -33, 'green'], [30, -25, 'dead'], [44, -25, 'yellow'],
-  [-30, -24.5, 'yellow'], [-73, -24.5, 'green'], [-110, -26, 'dead'],
+  [-30, -24.5, 'yellow'], [-73.5, -28.5, 'green'], [-111.5, -24.5, 'dead'],
   [-89, -39, 'green'], [-94, -42, 'yellow'], [-101, -40, 'green'], [-88, -47, 'yellow'], [-97, -48, 'green'], [-104, -46, 'dead'],
   [-123, -33, 'green'], [-126, -47, 'yellow'], [-132, -48, 'green'], [-141, -34, 'yellow'],
   [-144, -40, 'green'], [-143, -46, 'green'], [-135, -32, 'dead'], [-123, -42, 'yellow'],
@@ -849,7 +852,7 @@ kids.add(k1, k2, bubble); scene.add(kids);
 const walkers = [
   { mesh: makePerson(0x2b4c7e, 0x211814), minX: -68, maxX: -12, z: -12.6, speed: 0.14, phase: 0.2 },
   { mesh: makePerson(0xb56544, 0xc9a85c), minX: 55, maxX: 135, z: -12.6, speed: 0.11, phase: 1.5 },
-  { mesh: makePerson(0x6c5b7b, 0x3e2723), minX: -72, maxX: -28, z: -23.6, speed: 0.13, phase: 2.8 }
+  { mesh: makePerson(0x6c5b7b, 0x3e2723), minX: -68, maxX: -28, z: -23.6, speed: 0.13, phase: 2.8 }
 ];
 
 function makeBus() {
@@ -930,15 +933,15 @@ addNode({
   ]
 });
 
-// Story Fragment 2 - Medical Services (Outside the 1F Pharmacy / 2F Doctors building next to Mego)
+// Story Fragment 2 - Medical Services (Outside the 1F Pharmacy / 2F Doctors building at X = -85.5)
 const npcStory2 = makePerson(0x37474f, 0xb0bec5, 1, false, false);
-npcStory2.position.set(-81.0, 0, -23.0);
+npcStory2.position.set(-85.5, 0, -23.0);
 npcStory2.rotation.y = 0;
 addNode({
   id: 'story-2',
   group: 'story',
   mesh: npcStory2,
-  x: -81.0,
+  x: -85.5,
   z: -23.0,
   r: 4.6,
   cat: 'STORY FRAGMENT 2 / 6 · RESIDENT DIALOGUE',
@@ -974,14 +977,14 @@ const stadStoryNode = addNode({
   ]
 });
 
-// Story Fragment 4 - A Neighbourhood Within a Neighbourhood
-const w1 = makePerson(0x37474f, 0x1b1614, 1, false, true); w1.position.set(-93.5, 0, -23.2);
-const w2 = makePerson(0x5c6bc0, 0xe6c35c, 1, false, true); w2.position.set(-95.0, 0, -23.2);
+// Story Fragment 4 - A Neighbourhood Within a Neighbourhood (Outside Mego at X = -98.2)
+const w1 = makePerson(0x37474f, 0x1b1614, 1, false, true); w1.position.set(-97.5, 0, -23.2);
+const w2 = makePerson(0x5c6bc0, 0xe6c35c, 1, false, true); w2.position.set(-99.0, 0, -23.2);
 addNode({
   id: 'story-4',
   group: 'story',
   mesh: w1,
-  x: -94.2,
+  x: -98.2,
   z: -23.2,
   r: 4.8,
   cat: 'STORY FRAGMENT 4 / 6 · RESIDENT DIALOGUE',
@@ -1675,16 +1678,12 @@ bindTap('back-topics-btn', () => { if (activeItem && activeItem.topics) showTopi
 bindTap('next-story-btn', advanceOrCloseModal);
 bindTap('close-story-btn', closeModal);
 bindTap('continue-btn', () => { document.getElementById('completion-banner').style.display = 'none'; });
-const startBtn = document.getElementById('start-btn');
-if (startBtn) {
-  startBtn.addEventListener('click', e => {
-    e.preventDefault();
-    vy = 0;
-    grounded = true;
-    document.getElementById('intro-screen').style.display = 'none';
-    initAudio();
-  });
-}
+bindTap('start-btn', () => {
+  vy = 0;
+  grounded = true;
+  document.getElementById('intro-screen').style.display = 'none';
+  initAudio();
+});
 bindTap('story-photo-thumb', () => openLightbox(currentPhotoUrl, currentPhotoCap));
 bindTap('view-photo-btn', () => openLightbox(currentPhotoUrl, currentPhotoCap));
 bindTap('close-lightbox-btn', () => { document.getElementById('photo-lightbox').style.display = 'none'; });
@@ -1710,14 +1709,14 @@ function animate() {
     }
   }
 
-  // Bus 3 Eastbound & Westbound
+  // Bus 3 Eastbound & Westbound (aligned with the bus shelter at X = -75)
   const ec = t % 60;
   if (ec < 3.5) busEastbound.position.set(28.5, 0, -15.8);
   else if (ec < 24) busEastbound.position.set(28.5 + ((ec - 3.5) / 20.5) * 170, 0, -15.8);
   else busEastbound.position.set(-145 + ((ec - 24) / 36) * 173.5, 0, -15.8);
 
   const wc = (t + 30) % 60;
-  busWestbound.position.set(wc < 3.5 ? -81 : 195 - ((wc - 3.5) / 56.5) * 340, 0, -20.2);
+  busWestbound.position.set(wc < 3.5 ? -75.0 : 195 - ((wc - 3.5) / 56.5) * 340, 0, -20.2);
 
   walkers.forEach(w => {
     const s = Math.sin(t * w.speed + w.phase);
@@ -1727,8 +1726,8 @@ function animate() {
     animatePersonStride(w.mesh, t * 7.5 + w.phase, Math.abs(c) > 0.08);
   });
 
-    const introOpen = document.getElementById('intro-screen')?.style.display !== 'none';
-    if (!isModalOpen && !introOpen) {
+  const introOpen = document.getElementById('intro-screen')?.style.display !== 'none';
+  if (!isModalOpen && !introOpen) {
     const ga = t * 0.22;
     gmas.position.set(-54 + Math.cos(ga) * 13, 0.15, -34 + Math.sin(ga) * 7.5);
     gmas.rotation.y = -ga;
@@ -1795,7 +1794,7 @@ function animate() {
   }
   const prompt = document.getElementById('interact-prompt');
   const mobBtn = document.getElementById('mob-interact');
-  if (nearest && !isModalOpen) {
+  if (nearest && !isModalOpen && !introOpen) {
     const labelPrefix = nearest.group === 'story' ? 'Talk:' : 'Inspect:';
     if (isMobileOrTouch) {
       if (prompt) prompt.style.display = 'none';
