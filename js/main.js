@@ -1675,7 +1675,16 @@ bindTap('back-topics-btn', () => { if (activeItem && activeItem.topics) showTopi
 bindTap('next-story-btn', advanceOrCloseModal);
 bindTap('close-story-btn', closeModal);
 bindTap('continue-btn', () => { document.getElementById('completion-banner').style.display = 'none'; });
-bindTap('start-btn', () => { document.getElementById('intro-screen').style.display = 'none'; initAudio(); });
+const startBtn = document.getElementById('start-btn');
+if (startBtn) {
+  startBtn.addEventListener('click', e => {
+    e.preventDefault();
+    vy = 0;
+    grounded = true;
+    document.getElementById('intro-screen').style.display = 'none';
+    initAudio();
+  });
+}
 bindTap('story-photo-thumb', () => openLightbox(currentPhotoUrl, currentPhotoCap));
 bindTap('view-photo-btn', () => openLightbox(currentPhotoUrl, currentPhotoCap));
 bindTap('close-lightbox-btn', () => { document.getElementById('photo-lightbox').style.display = 'none'; });
@@ -1718,7 +1727,8 @@ function animate() {
     animatePersonStride(w.mesh, t * 7.5 + w.phase, Math.abs(c) > 0.08);
   });
 
-  if (!isModalOpen) {
+    const introOpen = document.getElementById('intro-screen')?.style.display !== 'none';
+    if (!isModalOpen && !introOpen) {
     const ga = t * 0.22;
     gmas.position.set(-54 + Math.cos(ga) * 13, 0.15, -34 + Math.sin(ga) * 7.5);
     gmas.rotation.y = -ga;
