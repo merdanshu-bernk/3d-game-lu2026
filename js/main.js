@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 
-// 1. SCENE, CAMERA & HIGH-FPS RENDERER (Partly Cloudy Baltic Sky with Pale Sunlight)
+// =========================================================================
+// 1. SCENE, CAMERA & HIGH-FPS RENDERER (Partly Cloudy Baltic Sky)
+// =========================================================================
 const scene = new THREE.Scene();
 const skyCanvas = document.createElement('canvas');
 skyCanvas.width = 512; skyCanvas.height = 256;
@@ -39,11 +41,20 @@ const dirLight = new THREE.DirectionalLight(0xfff1d6, 1.25);
 dirLight.position.set(-75, 85, 45);
 scene.add(dirLight);
 
-// 2. AUDIO SYSTEM
+// =========================================================================
+// 2. AUDIO SYSTEM (Ambient Wind + UI Beeps + Synthesized Footsteps)
+// =========================================================================
 let audioCtx = null;
+let stepNoiseBuf = null;
+
 function initAudio() {
-  if (audioCtx) return;
+  if (audioCtx) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return;
+  }
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  // Ambient wind loop
   const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
   const data = buf.getChannelData(0);
   let last = 0;
@@ -56,9 +67,44 @@ function initAudio() {
   const filter = audioCtx.createBiquadFilter();
   filter.type = 'bandpass'; filter.frequency.value = 320;
   const gain = audioCtx.createGain();
-  gain.gain.value = 0.12;
+  gain.gain.value = 0.10;
   src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
   src.start(0);
+
+  // Short white-noise buffer for footsteps
+  const stepLen = Math.floor(audioCtx.sampleRate * 0.09);
+  stepNoiseBuf = audioCtx.createBuffer(1, stepLen, audioCtx.sampleRate);
+  const sData = stepNoiseBuf.getChannelData(0);
+  for (let i = 0; i < stepLen; i++) {
+    sData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (stepLen * 0.35));
+  }
+}
+
+function playFootstep(isRunning = false) {
+  if (!audioCtx || !stepNoiseBuf) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = stepNoiseBuf;
+  noise.playbackRate.value = (isRunning ? 1.15 : 0.96) + (Math.random() * 0.14 - 0.07);
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(isRunning ? 620 : 480, now);
+  filter.Q.value = 1.4;
+
+  const gain = audioCtx.createGain();
+  const peak = isRunning ? 0.14 : 0.09;
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(peak, now + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  noise.start(now);
+  noise.stop(now + 0.09);
 }
 
 function playBeep(freq = 440, dur = 0.15) {
@@ -73,7 +119,9 @@ function playBeep(freq = 440, dur = 0.15) {
   osc.start(now); osc.stop(now + dur);
 }
 
+// =========================================================================
 // 3. TEXTURE & BUILDING HELPERS
+// =========================================================================
 function makeTextTex(text, bg, fg, w = 512, h = 128, size = 40) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
@@ -165,6 +213,68 @@ function makeShopFrontMat(wallHex, accentHex) {
   return new THREE.MeshLambertMaterial({ map: tex });
 }
 
+function makePharmacyDoctorsFrontMat() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 384;
+  const ctx = c.getContext('2d');
+
+  // Building wall background
+  ctx.fillStyle = '#dfe5e8';
+  ctx.fillRect(0, 0, 512, 384);
+
+  // 2nd Floor Header Band (Doctors)
+  ctx.fillStyle = '#1f4e78';
+  ctx.fillRect(0, 8, 512, 36);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 21px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('2. STĀVS · ĀRSTI / DOCTORS CLINIC', 256, 26);
+
+  // 2nd Floor Clinic Windows
+  [36, 168, 300, 404].forEach((wx, idx) => {
+    const ww = idx === 3 ? 72 : 104;
+    ctx.fillStyle = '#385869';
+    ctx.fillRect(wx, 58, ww, 92);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(wx, 58, ww, 92);
+    ctx.beginPath();
+    ctx.moveTo(wx + ww / 2, 58);
+    ctx.lineTo(wx + ww / 2, 150);
+    ctx.stroke();
+  });
+
+  // Floor Divider
+  ctx.fillStyle = '#b0bec5';
+  ctx.fillRect(0, 174, 512, 12);
+
+  // 1st Floor Header Band (Pharmacy)
+  ctx.fillStyle = '#1b6e43';
+  ctx.fillRect(0, 186, 512, 42);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 25px sans-serif';
+  ctx.fillText('✚  APTIEKA · PHARMACY (1. STĀVS)', 256, 207);
+
+  // 1st Floor Pharmacy Display Windows & Entrance Door
+  const groundBoxes = [
+    [28, 244, 150, 122],
+    [206, 244, 100, 140],
+    [334, 244, 150, 122]
+  ];
+  groundBoxes.forEach(([wx, wy, ww, wh], i) => {
+    ctx.fillStyle = i === 1 ? '#233b47' : '#325a4c';
+    ctx.fillRect(wx, wy, ww, wh);
+    ctx.strokeStyle = '#cfd8dc';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(wx, wy, ww, wh);
+  });
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.minFilter = THREE.LinearFilter;
+  return new THREE.MeshLambertMaterial({ map: tex });
+}
+
 const colliders = [];
 const interactables = [];
 function addBox(x, y, z, w, h, d, mat, solid = true) {
@@ -181,7 +291,9 @@ function addSign(x, y, z, w, h, tex, rotY = 0) {
   scene.add(m);
 }
 
+// =========================================================================
 // 4. STREET GRID
+// =========================================================================
 const matAsphalt = new THREE.MeshLambertMaterial({ color: 0x373c40 });
 const matRoof = new THREE.MeshLambertMaterial({ color: 0x32383c });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 260), new THREE.MeshLambertMaterial({ color: 0x545f56 }));
@@ -208,7 +320,9 @@ addRoad(-116, -24, 8.0, 175, 'Plēksnes iela', true);
 addRoad(48, -24, 6.5, 175, 'Zviņu iela', true);
 addRoad(178, -24, 7.5, 180, 'Birutas Baumanes aleja', true);
 
+// =========================================================================
 // 5. BUS STOPS & ARRIVAL NOTICE BOARD
+// =========================================================================
 function createBusStopPole(x, z, stopName, rotY = 0) {
   const g = new THREE.Group();
   g.position.set(x, 0, z); g.rotation.y = rotY;
@@ -278,7 +392,9 @@ function createBusShelter(x, z, stopName) {
 }
 createBusShelter(-81, -24.5, 'Zviņu\niela');
 
+// =========================================================================
 // 6. SOUTH SIDE SEQUENCE
+// =========================================================================
 addBox(18, 0.05, -8.5, 16, 0.1, 8.5, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
 
 const rustMetal = new THREE.MeshLambertMaterial({ color: 0x6d7578 });
@@ -379,7 +495,9 @@ addBox(-96, 1.4, -11.58, 3.4, 2.7, 0.14, glassDoorMat, false);
 addBox(-96, 1.4, -11.64, 0.12, 2.7, 0.18, frameMat, false);
 addBox(-96, 2.85, -12.1, 4.4, 0.16, 1.1, new THREE.MeshLambertMaterial({ color: 0x1e3a6e }), false);
 
+// =========================================================================
 // 7. EAST OF ZVIŅU IELA (X = 52 TO 175): APARTMENTS + FULL VILLA DISTRICT
+// =========================================================================
 const aptColorMat = getFacadeMat(0xc5cacd, 6, 5, true);
 const aptWhiteMat = getFacadeMat(0xe2e6e8, 6, 5);
 addBox(72, 6.5, -6, 30, 13, 7, aptColorMat);
@@ -443,15 +561,25 @@ function createDetachedHouse(x, z, style, fenceType = 'white') {
   [124, -45, 3, 'wood'], [140, -45, 4, 'white'], [156, -45, 2, 'wood']
 ].forEach(([vx, vz, st, fn]) => createDetachedHouse(vx, vz, st, fn));
 
-// 8. NORTH SIDE WEST OF ZVIŅU IELA
+// =========================================================================
+// 8. NORTH SIDE WEST OF ZVIŅU IELA (MEGO + 1F PHARMACY / 2F DOCTORS + SCHOOL)
+// =========================================================================
 const megoSideMat = new THREE.MeshLambertMaterial({ color: 0xb0533c });
 const megoFrontMat = makeShopFrontMat('#b0533c', '#1b4f9c');
-addBox(-96, 3.8, -30, 18, 7.6, 12, [megoSideMat, megoSideMat, megoSideMat, megoSideMat, megoFrontMat, megoSideMat]);
-addSign(-92, 6.85, -23.8, 6.5, 1.7, makeTextTex('mego', '#1b4f9c', '#f5c518', 256, 128, 72));
-addBox(-96, 1.4, -23.92, 3.4, 2.7, 0.14, glassDoorMat, false);
-addBox(-96, 1.4, -23.86, 0.12, 2.7, 0.18, frameMat, false);
-addBox(-96, 2.85, -23.4, 4.4, 0.16, 1.1, new THREE.MeshLambertMaterial({ color: 0x1b4f9c }), false);
-addBox(-86.2, 1.05, -26.2, 1.1, 2.1, 2.8, new THREE.MeshLambertMaterial({ color: 0xd49b27 }));
+addBox(-98, 3.8, -30, 18, 7.6, 12, [megoSideMat, megoSideMat, megoSideMat, megoSideMat, megoFrontMat, megoSideMat]);
+addSign(-94, 6.85, -23.8, 6.5, 1.7, makeTextTex('mego', '#1b4f9c', '#f5c518', 256, 128, 72));
+addBox(-98, 1.4, -23.92, 3.4, 2.7, 0.14, glassDoorMat, false);
+addBox(-98, 1.4, -23.86, 0.12, 2.7, 0.18, frameMat, false);
+addBox(-98, 2.85, -23.4, 4.4, 0.16, 1.1, new THREE.MeshLambertMaterial({ color: 0x1b4f9c }), false);
+
+// Two-Story Building Next to Mego: 1st Floor Pharmacy, 2nd Floor Doctors
+const pharmSideMat = new THREE.MeshLambertMaterial({ color: 0xcfd8dc });
+const pharmFrontMat = makePharmacyDoctorsFrontMat();
+addBox(-81, 4.1, -30, 13.5, 8.2, 11.5, [pharmSideMat, pharmSideMat, pharmSideMat, pharmSideMat, pharmFrontMat, pharmSideMat]);
+addBox(-81, 8.3, -30, 14.0, 0.24, 12.0, matRoof, false);
+addSign(-74.1, 3.4, -25.0, 1.2, 1.2, makeTextTex('✚', '#1b6e43', '#ffffff', 128, 128, 78), Math.PI / 2);
+addSign(-81, 7.2, -24.15, 11.5, 1.15, makeTextTex('2. STĀVS · ĀRSTI / DOCTORS', '#1f4e78', '#ffffff', 512, 64, 28));
+addSign(-81, 3.6, -24.15, 11.5, 1.15, makeTextTex('1. STĀVS · APTIEKA / PHARMACY', '#1b6e43', '#ffffff', 512, 64, 28));
 
 addBox(-96, 0.05, -45, 22, 0.1, 16, new THREE.MeshLambertMaterial({ color: 0xc2b280 }), false);
 
@@ -611,7 +739,7 @@ function spawnTree(tx, tz, type = 'green') {
   [7, -3, 'yellow'], [5, -8, 'green'], [2, -2, 'dead'], [8, -10, 'yellow'], [1, -9, 'green'], [4, -11, 'dead'],
   [-14, -11, 'yellow'], [-29, -11, 'green'], [-48, -11, 'dead'], [-69, -11, 'yellow'], [-85, -11, 'green'],
   [11, -25, 'yellow'], [13, -33, 'green'], [30, -25, 'dead'], [44, -25, 'yellow'],
-  [-30, -24.5, 'yellow'], [-75, -24.5, 'green'], [-109, -26, 'dead'],
+  [-30, -24.5, 'yellow'], [-73, -24.5, 'green'], [-110, -26, 'dead'],
   [-89, -39, 'green'], [-94, -42, 'yellow'], [-101, -40, 'green'], [-88, -47, 'yellow'], [-97, -48, 'green'], [-104, -46, 'dead'],
   [-123, -33, 'green'], [-126, -47, 'yellow'], [-132, -48, 'green'], [-141, -34, 'yellow'],
   [-144, -40, 'green'], [-143, -46, 'green'], [-135, -32, 'dead'], [-123, -42, 'yellow'],
@@ -621,7 +749,9 @@ function spawnTree(tx, tz, type = 'green') {
   [54, -11, 'yellow'], [92, -11, 'green'], [132, -11, 'dead'], [145, 2, 'yellow'], [162, 12, 'green'], [150, 22, 'yellow']
 ].forEach(([tx, tz, type]) => spawnTree(tx, tz, type));
 
-// 9. PROTAGONIST, AMBIENT LIFE & 12 FIELDWORK NODES (6 STORY FRAGMENTS + 6 LANDMARKS)
+// =========================================================================
+// 9. PROTAGONIST, AMBIENT LIFE & 12 FIELDWORK NODES
+// =========================================================================
 function makePerson(coatHex, hairHex, scale = 1, sit = false, longHair = false, backpackHex = null) {
   const g = new THREE.Group(); g.scale.set(scale, scale, scale);
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.95, 0.35), new THREE.MeshLambertMaterial({ color: coatHex }));
@@ -692,8 +822,7 @@ function attachSpeechBubble(personGroup, text, width = 4.6, yPos = 2.65) {
 
 // Ambient Pedestrians & School Kids
 const standingPedestrians = [
-  { x: -79.2, z: -24.2, rot: 0, coat: 0x2e5e4e, hair: 0x3e2723 },
-  { x: -101.5, z: -12.2, rot: Math.PI, coat: 0x8e3b46, hair: 0xd4b468 },
+  { x: -105.0, z: -12.2, rot: Math.PI, coat: 0x8e3b46, hair: 0xd4b468 },
   { x: 35.0, z: -12.8, rot: -Math.PI / 2, coat: 0xc49a3a, hair: 0x1b1b1b, msg: '"Welcome to Daugavgrīva!"' },
   { x: -11.5, z: -24.8, rot: Math.PI, coat: 0x3b596a, hair: 0x2c221e },
   { x: -1.8, z: -24.6, rot: Math.PI, coat: 0x4f6d5a, hair: 0x1b1b1b }
@@ -710,7 +839,7 @@ const k1 = makePerson(0x2e5b88, 0x3e2723, 0.72, false, false, 0xd9534f); k1.posi
 const k2 = makePerson(0xad536a, 0xc9a85c, 0.70, false, true, 0x3b7a57); k2.position.x = 0.55;
 const bubble = new THREE.Sprite(
   new THREE.SpriteMaterial({
-    map: makeTextTex('"I really wanna some ice cream later..."', 'rgba(245,248,250,0.92)', '#1c252c', 680, 96, 26),
+    map: makeTextTex('"I really wanna some ice cream later"', 'rgba(245,248,250,0.92)', '#1c252c', 680, 96, 26),
     transparent: true
   })
 );
@@ -777,7 +906,7 @@ function addNode({ id, group, mesh, x, z, r, cat, title, pages, photo = null, ca
 }
 
 // =========================================================================
-// GROUP A: 6 NPC STORY FRAGMENTS (EXACT VERBATIM TEXT FROM info.doc, 1 SPEAKER/PAGE)
+// GROUP A: 6 NPC STORY FRAGMENTS
 // =========================================================================
 
 // Story Fragment 1 - Abandoned Kindergarten
@@ -801,22 +930,22 @@ addNode({
   ]
 });
 
-// Story Fragment 2 - Medical Services (Standing directly outside the clinic forecourt)
+// Story Fragment 2 - Medical Services (Outside the 1F Pharmacy / 2F Doctors building next to Mego)
 const npcStory2 = makePerson(0x37474f, 0xb0bec5, 1, false, false);
-npcStory2.position.set(-34.5, 0, -11.6);
-npcStory2.rotation.y = Math.PI;
+npcStory2.position.set(-81.0, 0, -23.0);
+npcStory2.rotation.y = 0;
 addNode({
   id: 'story-2',
   group: 'story',
   mesh: npcStory2,
-  x: -34.5,
-  z: -11.6,
+  x: -81.0,
+  z: -23.0,
   r: 4.6,
   cat: 'STORY FRAGMENT 2 / 6 · RESIDENT DIALOGUE',
   title: 'Medical Services',
   pages: [
     { speaker: 'Player', line: 'Is it easy to access medical services here?' },
-    { speaker: 'Resident', line: 'Everything is quite close. There is a pharmacy on the first floor of a building near Mego, and doctors on the second floor. My doctor is here too.' },
+    { speaker: 'Resident', line: 'Everything is quite close. There is a pharmacy on the first floor of a building near Mega, and doctors on the second floor. My doctor is here too.' },
     { speaker: 'Player', line: 'What about larger medical centres?' },
     { speaker: 'Resident', line: 'There is an outpatient clinic in Bolderāja. So, overall, everything is fine.' }
   ]
@@ -846,13 +975,13 @@ const stadStoryNode = addNode({
 });
 
 // Story Fragment 4 - A Neighbourhood Within a Neighbourhood
-const w1 = makePerson(0x37474f, 0x1b1614, 1, false, true); w1.position.set(-88.5, 0, -23.2);
-const w2 = makePerson(0x5c6bc0, 0xe6c35c, 1, false, true); w2.position.set(-90.0, 0, -23.2);
+const w1 = makePerson(0x37474f, 0x1b1614, 1, false, true); w1.position.set(-93.5, 0, -23.2);
+const w2 = makePerson(0x5c6bc0, 0xe6c35c, 1, false, true); w2.position.set(-95.0, 0, -23.2);
 addNode({
   id: 'story-4',
   group: 'story',
   mesh: w1,
-  x: -89.2,
+  x: -94.2,
   z: -23.2,
   r: 4.8,
   cat: 'STORY FRAGMENT 4 / 6 · RESIDENT DIALOGUE',
@@ -908,7 +1037,7 @@ addNode({
 });
 
 // =========================================================================
-// GROUP B: 6 LANDMARKS (INSTITUTIONAL / SPATIAL ARCHIVES + 1 PHOTO EACH)
+// GROUP B: 6 LANDMARKS
 // =========================================================================
 
 // Landmark 1 — Abandoned Kindergarten (Riga Preschool No. 8)
@@ -1001,7 +1130,7 @@ addNode({
       ]
     },
     {
-      label: '5. Present-Day Features',
+      label: '5. Present-Day Features & Sources',
       pages: [
         '• The partly ruined fortress retains ramparts and surviving buildings.\n• Guided tours and occasional cultural events give the former military site new uses.\n• Nearby protected coastal habitats within Piejūra Nature Park support rare plants and birds.',
         'Sources:\n[1] Nacionālā enciklopēdija — Daugavgrīva (enciklopedija.lv)\n[2] Apkaimes — Daugavgrīva Vēsture (apkaimes.lv)\n[3] LiveRiga — Daugavgrīva Fortress (liveriga.com)'
@@ -1011,22 +1140,22 @@ addNode({
       label: '6. Local Memory & Sketches',
       pages: [
         {
-          heading: 'Sketch I · Stadium Walking Loop & Education',
-          text: 'Field sketch and visual memory around the Daugavgrīva stadium track, where older residents and young athletes share the same neighbourhood path. In addition, one kindergarten was closed due to declining birth rates here.',
+          heading: 'Sketch I · Stadium Walking Loop & Coastal Air',
+          text: 'Field sketch and visual memory around the Daugavgrīva stadium track, where older residents and young athletes share the same neighbourhood path.',
           inlinePhoto: './photos/story1.jpg',
           inlineCap: 'Local Memory & Sketch 1 / 3 — Stadium Field Observation'
         },
         {
           heading: 'Sketch II · Everyday Crossroads at Mego',
-          text: 'Field sketch capturing the lively street corner outside Mego and Maxima, where most neighbours do grocery and meet daily.',
+          text: 'Field sketch capturing the lively street corner outside Mego and the pharmacy/doctors building, where neighbours meet daily.',
           inlinePhoto: './photos/story2.jpg',
-          inlineCap: 'Local Memory & Sketch 2 / 3 — Mego Corner & Living quality'
+          inlineCap: 'Local Memory & Sketch 2 / 3 — Mego Corner & Daily Life'
         },
         {
-          heading: 'Sketch III · Daily One-route life around Western Park',
-          text: 'Field sketch of daily route of local elderly people in Daugavgrīva. Starting from the brown apartment blocks, they usually walk along the green park and playground west of Mego, and stop at medical center to see a doctor.',
+          heading: 'Sketch III · West Park & Quiet Courtyards',
+          text: 'Field sketch of the green park and playground west of Mego, sheltered beneath mature trees beside the brown apartment blocks.',
           inlinePhoto: './photos/story3.jpg',
-          inlineCap: 'Local Memory & Sketch 3 / 3 — West Park & Routine Life'
+          inlineCap: 'Local Memory & Sketch 3 / 3 — West Park & Playground'
         }
       ]
     }
@@ -1081,7 +1210,7 @@ addNode({
   ]
 });
 
-// Landmark 6 — Rīgas Daugavgrīvas Pamatskola & Stadium
+// Landmark 6 — Rīgas Daugavgrīvas Pamatskola & Stadium (Photo set to school.jpg)
 addNode({
   id: 'lm-school',
   group: 'landmark',
@@ -1091,7 +1220,7 @@ addNode({
   r: 5.5,
   cat: 'LANDMARK 6 / 6 · EDUCATION & SPORTS BASE',
   title: 'Rīgas Daugavgrīvas School & Stadium',
-  photo: './photos/school.png',
+  photo: './photos/school.jpg',
   cap: 'Rīgas Daugavgrīvas Pamatskola & RFS Sporta Bāze "Daugavgrīva"',
   pages: [
     {
@@ -1105,7 +1234,9 @@ addNode({
   ]
 });
 
+// =========================================================================
 // 10. HUD TABS, SMART IMAGE LOADER, INPUT, MODALS & ANIMATION LOOP
+// =========================================================================
 const keys = {};
 let isModalOpen = false, nearest = null, activeItem = null, currentPage = 0;
 let currentPhotoUrl = '', currentPhotoCap = '';
@@ -1113,6 +1244,7 @@ let activePages = [];
 let camYaw = 1.35, camPitch = 0.36, dragging = false, px = 0, py = 0, vy = 0, grounded = true;
 let joyX = 0, joyY = 0, lookTouchId = null, joyTouchId = null, tapStartX = 0, tapStartY = 0, tapStartTime = 0;
 let walkCycle = 0;
+let lastStepHalfCycle = 0;
 const collectedStories = new Set();
 const collectedLandmarks = new Set();
 
@@ -1145,7 +1277,7 @@ function setSmartImageSrc(imgEl, primaryUrl, onResolved = null) {
   imgEl.src = uniqueList[0];
 }
 
-// Dual-Tab HUD Switching (Single Click)
+// Dual-Tab HUD Switching
 let currentHudTab = 'stories';
 function switchHudTab(tabName, forceExpand = true) {
   currentHudTab = tabName;
@@ -1252,6 +1384,7 @@ if (isMobileOrTouch) {
 
   joyBase.addEventListener('touchstart', e => {
     e.preventDefault(); e.stopPropagation();
+    initAudio();
     joyTouchId = e.changedTouches[0].identifier;
   }, { passive: false });
 
@@ -1624,8 +1757,16 @@ function animate() {
 
       walkCycle += dt * (isRunning ? 15 : 10);
       animatePersonStride(player, walkCycle, grounded);
+
+      // Footstep audio triggered on each half-stride cycle when grounded
+      const halfCycle = Math.floor(walkCycle / Math.PI);
+      if (grounded && halfCycle !== lastStepHalfCycle) {
+        lastStepHalfCycle = halfCycle;
+        playFootstep(isRunning);
+      }
     } else {
       animatePersonStride(player, 0, false);
+      lastStepHalfCycle = 0;
     }
 
     if (keys['Space'] && grounded) { vy = 7.8; grounded = false; }
