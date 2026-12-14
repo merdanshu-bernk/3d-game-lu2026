@@ -1678,11 +1678,37 @@ bindTap('back-topics-btn', () => { if (activeItem && activeItem.topics) showTopi
 bindTap('next-story-btn', advanceOrCloseModal);
 bindTap('close-story-btn', closeModal);
 bindTap('continue-btn', () => { document.getElementById('completion-banner').style.display = 'none'; });
-bindTap('start-btn', () => {
+function enterGame() {
+  const intro = document.getElementById('intro-screen');
+  if (!intro || intro.style.display === 'none') return;
   vy = 0;
   grounded = true;
-  document.getElementById('intro-screen').style.display = 'none';
+  intro.style.display = 'none';
   initAudio();
+}
+
+bindTap('start-btn', e => {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  enterGame();
+});
+
+// 額外保險：滑鼠點擊起始遮罩背景或按鈕本身，以及按 Enter / Space 鍵都能直接進入
+const introEl = document.getElementById('intro-screen');
+if (introEl) {
+  introEl.addEventListener('pointerdown', e => {
+    if (e.target.id === 'start-btn' || e.target.closest('#start-btn')) {
+      e.preventDefault();
+      enterGame();
+    }
+  });
+}
+
+window.addEventListener('keydown', e => {
+  const intro = document.getElementById('intro-screen');
+  if (intro && intro.style.display !== 'none' && (e.code === 'Enter' || e.code === 'Space')) {
+    e.preventDefault();
+    enterGame();
+  }
 });
 bindTap('story-photo-thumb', () => openLightbox(currentPhotoUrl, currentPhotoCap));
 bindTap('view-photo-btn', () => openLightbox(currentPhotoUrl, currentPhotoCap));

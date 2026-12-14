@@ -543,3 +543,22 @@ kbd {
     height: 180px;
   }
 }
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+#intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: auto;
+}
+
+#start-btn {
+  position: relative;
+  z-index: 10002;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
